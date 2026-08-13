@@ -7,14 +7,14 @@ function mgmlToPct(mgml) { return +(mgml / (DENSITY * 10)).toFixed(2); }
 function UnitToggle({ value, onChange }) {
   return (
     <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-      <span style={{ fontSize:10, color:"#5a7040", letterSpacing:"0.08em", textTransform:"uppercase" }}>Unidad</span>
-      <div style={{ display:"flex", gap:3, background:"#0e1408", border:"1px solid #2a3a1a", borderRadius:6, padding:3 }}>
+      <span style={{ fontSize:11, color:"#6b7280", letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:600 }}>Unidad</span>
+      <div style={{ display:"flex", gap:3, background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:8, padding:3 }}>
         {[{id:"pct",label:"%"},{id:"mgml",label:"mg/ml"}].map(opt => (
           <button key={opt.id} onClick={() => onChange(opt.id)} style={{
-            padding:"4px 10px", borderRadius:4, border:"none", cursor:"pointer",
-            fontFamily:"'DM Mono',monospace", fontSize:11, fontWeight:700,
-            background: value===opt.id ? "#2a4a20" : "transparent",
-            color: value===opt.id ? "#a8c870" : "#3a5030", transition:"all 0.15s"
+            padding:"6px 12px", borderRadius:6, border:"none", cursor:"pointer",
+            fontFamily:"'Inter',sans-serif", fontSize:12, fontWeight:700,
+            background: value===opt.id ? "#e1f5ee" : "transparent",
+            color: value===opt.id ? "#1f6b5c" : "#9aa094", transition:"all 0.15s"
           }}>{opt.label}</button>
         ))}
       </div>
@@ -464,17 +464,17 @@ function NumInput({ label, value, onChange, unit="%", min=0, max=100, step="0.1"
   }
 
   return (
-    <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-      <label style={{ fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:"#7a8a6a", fontWeight:600 }}>{label}</label>
-      <div style={{ display:"flex", alignItems:"center", background:"#1a2010", border:"1px solid #3a4a2a", borderRadius:6 }}>
+    <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+      <label style={{ fontSize:12, letterSpacing:"0.04em", color:"#3f443a", fontWeight:600 }}>{label}</label>
+      <div style={{ display:"flex", alignItems:"center", background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:10 }}>
         <input type="number" min={min} max={max} step={step} value={display}
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
           style={{ flex:1, minWidth:0, width:0, background:"transparent", border:"none", outline:"none",
-            color:"#d4e8b0", fontSize:15, padding:"10px 4px 10px 8px", fontFamily:"'DM Mono',monospace",
+            color:"#23261f", fontSize:16, fontWeight:500, padding:"13px 4px 13px 14px", fontFamily:"'Inter',sans-serif",
             MozAppearance:"textfield", WebkitAppearance:"none" }} />
-        <span style={{ paddingRight:7, paddingLeft:2, color:"#5a7040", fontSize:10, fontWeight:700, flexShrink:0, whiteSpace:"nowrap", maxWidth:52 }}>{unit}</span>
+        <span style={{ paddingRight:13, paddingLeft:2, color:"#6b7280", fontSize:13, fontWeight:600, flexShrink:0, whiteSpace:"nowrap", maxWidth:60 }}>{unit}</span>
       </div>
     </div>
   );
@@ -484,23 +484,23 @@ function OilCard({ num, thc, cbd, onTHC, onCBD, color, name, onName, inputUnit="
   const [editing, setEditing] = useState(false);
   const displayName = name || `Aceite ${num}`;
   return (
-    <div style={{ background:"#131a0d", border:`1px solid ${color}44`, borderRadius:12, padding:18, position:"relative", overflow:"hidden" }}>
-      <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:`linear-gradient(90deg,${color},transparent)` }} />
-      <div style={{ marginBottom:12 }}>
+    <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:14, padding:18, position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:color }} />
+      <div style={{ marginBottom:14 }}>
         {editing ? (
           <input autoFocus value={displayName}
             onChange={e => onName && onName(e.target.value)}
             onBlur={() => setEditing(false)}
             onKeyDown={e => e.key==="Enter" && setEditing(false)}
             style={{ background:"transparent", border:"none", borderBottom:`1px solid ${color}66`,
-              outline:"none", color, fontSize:11, fontWeight:700, letterSpacing:"0.12em",
-              textTransform:"uppercase", width:"100%", fontFamily:"'DM Sans',sans-serif" }} />
+              outline:"none", color, fontSize:12, fontWeight:700, letterSpacing:"0.05em",
+              width:"100%", fontFamily:"'Inter',sans-serif" }} />
         ) : (
           <div onClick={() => onName && setEditing(true)}
-            style={{ fontSize:11, letterSpacing:"0.15em", textTransform:"uppercase", color,
-              fontWeight:700, cursor:onName?"text":"default", display:"flex", alignItems:"center", gap:4 }}>
+            style={{ fontSize:13, letterSpacing:"0.02em", color,
+              fontWeight:700, cursor:onName?"text":"default", display:"flex", alignItems:"center", gap:5 }}>
             {displayName}
-            {onName && <span style={{ fontSize:9, opacity:0.4 }}>✎</span>}
+            {onName && <span style={{ fontSize:10, opacity:0.5 }}>✎</span>}
           </div>
         )}
       </div>
@@ -512,16 +512,16 @@ function OilCard({ num, thc, cbd, onTHC, onCBD, color, name, onName, inputUnit="
   );
 }
 
-function Toggle({ value, onChange, opts, colors }) {
+function Toggle({ value, onChange, opts, labels }) {
   return (
-    <div style={{ display:"flex", gap:4, background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:8, padding:4 }}>
+    <div style={{ display:"flex", gap:6, background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:10, padding:4 }}>
       {opts.map((opt,i) => (
         <button key={opt} onClick={() => onChange(opt)} style={{
-          flex:1, padding:"8px 0", borderRadius:6, border:"none", cursor:"pointer",
-          fontFamily:"'DM Mono',monospace", fontSize:13, fontWeight:700,
-          background: value===opt ? (colors?.[i]||"#8fba3a") : "transparent",
-          color: value===opt ? "#0d1408" : "#5a7040", transition:"all 0.2s"
-        }}>{opt}</button>
+          flex:1, padding:"10px 0", borderRadius:8, border:"none", cursor:"pointer",
+          fontFamily:"'Inter',sans-serif", fontSize:13, fontWeight:700,
+          background: value===opt ? "#e1f5ee" : "transparent",
+          color: value===opt ? "#1f6b5c" : "#9aa094", transition:"all 0.2s"
+        }}>{labels?.[i] || opt}</button>
       ))}
     </div>
   );
@@ -692,26 +692,25 @@ function bestPctForChemotype(type, thc1, cbd1, thc2, cbd2) {
 }
 
 const CHEMOTYPES = [
-  { id:"QT1", label:"Q. Tipo I",  sub:"THC alto",  color:"#c47a2a", bg:"#2a1a08", border:"#7a4010" },
-  { id:"QT2", label:"Q. Tipo II", sub:"Balanceado", color:"#8fba3a", bg:"#0e1a08", border:"#4a7a20" },
-  { id:"QT3", label:"Q. Tipo III",sub:"CBD alto",   color:"#3a9a7a", bg:"#081a14", border:"#1a6a4a" },
+  { id:"QT1", label:"Q. Tipo I",  sub:"THC alto",   color:"#c47a2a", bg:"#fdf1e2", border:"#f0d9b8" },
+  { id:"QT2", label:"Q. Tipo II", sub:"Balanceado", color:"#2f8a4e", bg:"#eef7e2", border:"#c8e6a0" },
+  { id:"QT3", label:"Q. Tipo III",sub:"CBD alto",   color:"#1f6b5c", bg:"#e1f5ee", border:"#a9d9cc" },
 ];
 
 function ChemotypeButtons({ thc1, cbd1, thc2, cbd2, onSelect }) {
   return (
-    <div style={{ marginTop:14 }}>
-      <div style={{ fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase",
-        color:"#3a5030", marginBottom:7, fontWeight:600 }}>Ir a quimiotipo →</div>
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
+    <div style={{ marginTop:16 }}>
+      <div style={{ fontSize:12, letterSpacing:"0.04em", color:"#6b7280", marginBottom:8, fontWeight:600 }}>Combinaciones sugeridas</div>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
         {CHEMOTYPES.map(({ id, label, sub, color, bg, border }) => {
           const pct = bestPctForChemotype(id, thc1, cbd1, thc2, cbd2);
           const { thc, cbd } = blend(thc1, cbd1, thc2, cbd2, pct);
           return (
             <button key={id} onClick={() => onSelect(pct)}
-              style={{ background:bg, border:`1px solid ${border}`, borderRadius:7,
-                padding:"8px 4px", cursor:"pointer", textAlign:"center",
-                transition:"border-color 0.15s", fontFamily:"'DM Sans',sans-serif" }}>
-              <div style={{ fontSize:10, fontWeight:700, color }}>{sub}</div>
+              style={{ background:bg, border:`1px solid ${border}`, borderRadius:10,
+                padding:"11px 4px", cursor:"pointer", textAlign:"center",
+                transition:"all 0.15s", fontFamily:"'Inter',sans-serif" }}>
+              <div style={{ fontSize:12, fontWeight:700, color }}>{sub}</div>
             </button>
           );
         })}
@@ -745,24 +744,23 @@ function ChemotypeButtons3({ oils, onSelect }) {
   }
 
   const chemotypes = [
-    { id:"QT1", sub:"THC alto",   color:"#c47a2a", bg:"#2a1a08", border:"#7a4010" },
-    { id:"QT2", sub:"Balanceado", color:"#8fba3a", bg:"#0e1a08", border:"#4a7a20" },
-    { id:"QT3", sub:"CBD alto",   color:"#3a9a7a", bg:"#081a14", border:"#1a6a4a" },
+    { id:"QT1", sub:"THC alto",   color:"#c47a2a", bg:"#fdf1e2", border:"#f0d9b8" },
+    { id:"QT2", sub:"Balanceado", color:"#2f8a4e", bg:"#eef7e2", border:"#c8e6a0" },
+    { id:"QT3", sub:"CBD alto",   color:"#1f6b5c", bg:"#e1f5ee", border:"#a9d9cc" },
   ];
 
   return (
-    <div style={{ marginBottom:14 }}>
-      <div style={{ fontSize:10, letterSpacing:"0.12em", textTransform:"uppercase",
-        color:"#3a5030", marginBottom:7, fontWeight:600 }}>Ir a quimiotipo →</div>
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
+    <div style={{ marginBottom:16 }}>
+      <div style={{ fontSize:12, letterSpacing:"0.04em", color:"#6b7280", marginBottom:8, fontWeight:600 }}>Combinaciones sugeridas</div>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
         {chemotypes.map(({ id, sub, color, bg, border }) => {
           const { targetTHC, targetCBD } = bestFor(id);
           return (
             <button key={id} onClick={() => onSelect({ targetTHC, targetCBD })}
-              style={{ background:bg, border:`1px solid ${border}`, borderRadius:7,
-                padding:"8px 4px", cursor:"pointer", textAlign:"center",
-                fontFamily:"'DM Sans',sans-serif" }}>
-              <div style={{ fontSize:10, fontWeight:700, color }}>{sub}</div>
+              style={{ background:bg, border:`1px solid ${border}`, borderRadius:10,
+                padding:"11px 4px", cursor:"pointer", textAlign:"center",
+                fontFamily:"'Inter',sans-serif" }}>
+              <div style={{ fontSize:12, fontWeight:700, color }}>{sub}</div>
             </button>
           );
         })}
@@ -778,39 +776,39 @@ function RangeSlider({ pct1, onChange, thc1, cbd1, thc2, cbd2 }) {
   const pct2 = 100 - pct1;
   return (
     <div>
-      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6,
-        fontSize:11, fontFamily:"'DM Mono',monospace", color:"#5a7040" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8,
+        fontSize:12, color:"#6b7280", fontWeight:600 }}>
         <span style={{color:"#8fba3a"}}>100% A1</span>
-        <span style={{color:"#6a9a50"}}>50 · 50</span>
+        <span>50 · 50</span>
         <span style={{color:"#3a9a7a"}}>100% A2</span>
       </div>
       <style>{`
         .blend-slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;
-          background:linear-gradient(90deg,#8fba3a 0%,#5a9a5a 50%,#3a9a7a 100%);outline:none;cursor:pointer;}
+          background:linear-gradient(90deg,#8fba3a 0%,#c8d8b8 50%,#3a9a7a 100%);outline:none;cursor:pointer;}
         .blend-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
-          background:#d4e8b0;border:3px solid #0a0f06;box-shadow:0 0 0 2px #8fba3a88;cursor:pointer;}
+          background:#ffffff;border:3px solid #1f6b5c;box-shadow:0 1px 4px rgba(0,0,0,0.2);cursor:pointer;}
         .blend-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;
-          background:#d4e8b0;border:3px solid #0a0f06;cursor:pointer;}
+          background:#ffffff;border:3px solid #1f6b5c;cursor:pointer;}
       `}</style>
       <input type="range" min={0} max={100} step={1} value={100 - pct1}
         onChange={e => onChange(100 - +e.target.value)} className="blend-slider" />
-      <div style={{ display:"flex", justifyContent:"space-between", marginTop:10, gap:8 }}>
+      <div style={{ display:"flex", justifyContent:"space-between", marginTop:14, gap:8 }}>
         {[{label:"Aceite 1",val:pct1,color:"#8fba3a"},{label:"Aceite 2",val:pct2,color:"#3a9a7a"}].map(({label,val,color})=>(
-          <div key={label} style={{ flex:1, background:"#131a0d", border:`1px solid ${color}33`,
-            borderRadius:8, padding:"10px 12px", textAlign:"center" }}>
-            <div style={{ fontSize:10, color, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
-            <div style={{ fontSize:26, fontWeight:700, color, fontFamily:"'DM Mono',monospace" }}>{val}<span style={{fontSize:14}}>%</span></div>
+          <div key={label} style={{ flex:1, background:"#f7f8f6", border:"1px solid #eef0ec",
+            borderRadius:10, padding:"12px 12px", textAlign:"center" }}>
+            <div style={{ fontSize:11, color, letterSpacing:"0.04em", marginBottom:5, fontWeight:600 }}>{label}</div>
+            <div style={{ fontSize:24, fontWeight:700, color }}>{val}<span style={{fontSize:14}}>%</span></div>
           </div>
         ))}
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:8 }}>
-        {[{label:"THC",val:thc,color:"#a8c870"},{label:"CBD",val:cbd,color:"#60b89a"}].map(({label,val,color})=>(
-          <div key={label} style={{ background:"#0e1a09", border:"1px solid #2a3a1a", borderRadius:8, padding:"10px 14px" }}>
+        {[{label:"THC",val:thc,color:"#1f6b5c"},{label:"CBD",val:cbd,color:"#d08a2a"}].map(({label,val,color})=>(
+          <div key={label} style={{ background:"#f7f8f6", border:"1px solid #eef0ec", borderRadius:10, padding:"12px 14px" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
-              <span style={{ fontSize:12, color:"#6a8a50", fontWeight:600 }}>{label}</span>
-              <span style={{ fontFamily:"'DM Mono',monospace", fontSize:20, fontWeight:700, color }}>{val}%</span>
+              <span style={{ fontSize:13, color:"#3f443a", fontWeight:600 }}>{label}</span>
+              <span style={{ fontSize:19, fontWeight:700, color }}>{val}%</span>
             </div>
-            <div style={{ textAlign:"right", fontSize:10, color:"#3a5a30", fontFamily:"'DM Mono',monospace", marginTop:2 }}>≈ {pctToMgml(val)} mg/ml</div>
+            <div style={{ textAlign:"right", fontSize:11, color:"#9aa094", marginTop:2 }}>≈ {pctToMgml(val)} mg/ml</div>
           </div>
         ))}
       </div>
@@ -824,30 +822,29 @@ function VolumeResult({ pct1, thc1, cbd1, thc2, cbd2 }) {
   const ml2 = +(vol * (100-pct1) / 100).toFixed(1);
   const { thc, cbd } = blend(thc1, cbd1, thc2, cbd2, pct1);
   return (
-    <div style={{ background:"#0e1a09", border:"1px solid #2a3a1a", borderRadius:10, padding:16, marginTop:12 }}>
-      <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-        color:"#7a8a6a", marginBottom:12, fontWeight:600 }}>Volumen final</div>
-      <NumInput label="Cantidad total" value={vol} onChange={setVol} unit="ml" min={1} max={50000} step="1" />
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:12 }}>
+    <div style={{ background:"#f7f8f6", border:"1px solid #eef0ec", borderRadius:12, padding:18, marginTop:16 }}>
+      <div style={{ fontSize:13, color:"#6b7280", marginBottom:14, fontWeight:600 }}>Volumen final</div>
+      <NumInput label="Volumen final de la mezcla" value={vol} onChange={setVol} unit="ml" min={1} max={50000} step="1" />
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginTop:14 }}>
         {[{label:"Aceite 1",val:ml1,color:"#8fba3a"},{label:"Aceite 2",val:ml2,color:"#3a9a7a"}].map(({label,val,color})=>(
-          <div key={label} style={{ background:"#0a1206", borderRadius:8, padding:"12px 14px",
-            textAlign:"center", border:`1px solid ${color}22` }}>
-            <div style={{ fontSize:10, color:"#5a7040", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
-            <div style={{ fontSize:28, fontWeight:700, color, fontFamily:"'DM Mono',monospace" }}>{val}</div>
-            <div style={{ fontSize:12, color:"#4a6030" }}>ml</div>
+          <div key={label} style={{ background:"#ffffff", borderRadius:10, padding:"13px 14px",
+            textAlign:"center", border:"1px solid #eef0ec" }}>
+            <div style={{ fontSize:11, color, letterSpacing:"0.02em", marginBottom:5, fontWeight:600 }}>{label}</div>
+            <div style={{ fontSize:26, fontWeight:700, color:"#23261f" }}>{val}</div>
+            <div style={{ fontSize:12, color:"#9aa094" }}>ml</div>
           </div>
         ))}
       </div>
-      <div style={{ marginTop:10, background:"#0a0f06", borderRadius:8, padding:"8px 14px" }}>
-        <div style={{ display:"flex", justifyContent:"space-around", marginBottom:3 }}>
-          <span style={{ fontSize:12, color:"#5a7040" }}>THC <strong style={{color:"#a8c870",fontFamily:"'DM Mono',monospace"}}>{thc}%</strong></span>
-          <span style={{ fontSize:12, color:"#5a7040" }}>CBD <strong style={{color:"#60b89a",fontFamily:"'DM Mono',monospace"}}>{cbd}%</strong></span>
-          <span style={{ fontSize:12, color:"#5a7040" }}>Total <strong style={{color:"#c8dca0",fontFamily:"'DM Mono',monospace"}}>{vol} ml</strong></span>
+      <div style={{ marginTop:12, background:"#ffffff", border:"1px solid #eef0ec", borderRadius:10, padding:"10px 14px" }}>
+        <div style={{ display:"flex", justifyContent:"space-around", marginBottom:4 }}>
+          <span style={{ fontSize:13, color:"#6b7280" }}>THC <strong style={{color:"#1f6b5c"}}>{thc}%</strong></span>
+          <span style={{ fontSize:13, color:"#6b7280" }}>CBD <strong style={{color:"#d08a2a"}}>{cbd}%</strong></span>
+          <span style={{ fontSize:13, color:"#6b7280" }}>Total <strong style={{color:"#23261f"}}>{vol} ml</strong></span>
         </div>
         <div style={{ display:"flex", justifyContent:"space-around" }}>
-          <span style={{ fontSize:10, color:"#2a4a20", fontFamily:"'DM Mono',monospace" }}>≈ {pctToMgml(thc)} mg/ml</span>
-          <span style={{ fontSize:10, color:"#2a4a20", fontFamily:"'DM Mono',monospace" }}>≈ {pctToMgml(cbd)} mg/ml</span>
-          <span style={{ fontSize:10 }}> </span>
+          <span style={{ fontSize:11, color:"#9aa094" }}>≈ {pctToMgml(thc)} mg/ml</span>
+          <span style={{ fontSize:11, color:"#9aa094" }}>≈ {pctToMgml(cbd)} mg/ml</span>
+          <span style={{ fontSize:11 }}> </span>
         </div>
       </div>
     </div>
@@ -870,13 +867,13 @@ function CalcTab({ thc1, cbd1, thc2, cbd2 }) {
   const ratio = result?.feasible ? (result.x / volume * 100) : 50;
   return (
     <>
-      <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:20, marginBottom:14 }}>
-        <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase", color:"#7a8a6a", marginBottom:16, fontWeight:600 }}>Parámetros</div>
-        <div style={{ display:"grid", gap:14 }}>
+      <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:16, padding:22, marginBottom:16 }}>
+        <div style={{ fontSize:13, color:"#6b7280", marginBottom:18, fontWeight:600 }}>Parámetros</div>
+        <div style={{ display:"grid", gap:16 }}>
           <NumInput label="Volumen final" value={volume} onChange={setVolume} unit="ml" min={1} max={50000} step="1" />
           <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-            <label style={{ fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:"#7a8a6a", fontWeight:600 }}>Fijar</label>
-            <Toggle value={fixedCann} onChange={setFixedCann} opts={["THC","CBD"]} colors={["#8fba3a","#3a9a7a"]} />
+            <label style={{ fontSize:12, color:"#3f443a", fontWeight:600 }}>Fijar</label>
+            <Toggle value={fixedCann} onChange={setFixedCann} opts={["THC","CBD"]} />
           </div>
           {fixedCann==="THC"
             ? <NumInput label="THC objetivo" value={targetTHC} onChange={setTargetTHC} />
@@ -884,57 +881,50 @@ function CalcTab({ thc1, cbd1, thc2, cbd2 }) {
         </div>
       </div>
 
-      <div style={{ background:result?.feasible?"#0e1a09":"#1a0e0e",
-        border:`1px solid ${result?.feasible?"#4a7a20":"#7a2020"}`,
-        borderRadius:12, padding:22, position:"relative", overflow:"hidden" }}>
-        <div style={{ position:"absolute", top:0, left:0, right:0, height:3,
-          background:result?.feasible?"linear-gradient(90deg,#8fba3a,#3a9a7a)":"linear-gradient(90deg,#c04040,#803030)" }} />
-
-        {result?.feasible ? (
-          <>
-            <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase", color:"#4a7a20", marginBottom:18, fontWeight:700 }}>Resultado</div>
-            <div style={{ marginBottom:18 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:11, color:"#5a7040" }}>
-                <span>Aceite 1</span><span>Aceite 2</span>
-              </div>
-              <div style={{ height:10, borderRadius:5, background:"#1a2a10", overflow:"hidden" }}>
-                <div style={{ height:"100%", width:`${ratio}%`, background:"linear-gradient(90deg,#8fba3a,#6a9a20)", transition:"width 0.4s", borderRadius:5 }} />
-              </div>
-              <div style={{ display:"flex", justifyContent:"space-between", marginTop:5, fontSize:11, color:"#5a7040" }}>
-                <span>{ratio.toFixed(1)}%</span><span>{(100-ratio).toFixed(1)}%</span>
-              </div>
+      {result?.feasible ? (
+        <div style={{ background:"linear-gradient(160deg, #1f6b5c, #17594c)", borderRadius:16, padding:24, color:"#fff" }}>
+          <div style={{ fontSize:13, letterSpacing:"0.06em", textTransform:"uppercase", color:"#a9d9cc", marginBottom:18, fontWeight:600 }}>Resultado</div>
+          <div style={{ marginBottom:20 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:12, color:"#cdeae1" }}>
+              <span>Aceite 1</span><span>Aceite 2</span>
             </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:14 }}>
-              {[{label:"Aceite 1",val:result.x,color:"#8fba3a"},{label:"Aceite 2",val:result.y,color:"#3a9a7a"}].map(({label,val,color})=>(
-                <div key={label} style={{ background:"#0a1206", borderRadius:8, padding:14, textAlign:"center", border:`1px solid ${color}22` }}>
-                  <div style={{ fontSize:10, color:"#5a7040", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:4 }}>{label}</div>
-                  <div style={{ fontSize:28, fontWeight:700, color, fontFamily:"'DM Mono',monospace" }}>{val}</div>
-                  <div style={{ fontSize:12, color:"#4a6030" }}>ml</div>
+            <div style={{ height:10, borderRadius:5, background:"rgba(255,255,255,0.15)", overflow:"hidden" }}>
+              <div style={{ height:"100%", width:`${ratio}%`, background:"#fff", transition:"width 0.4s", borderRadius:5 }} />
+            </div>
+            <div style={{ display:"flex", justifyContent:"space-between", marginTop:5, fontSize:12, color:"#cdeae1" }}>
+              <span>{ratio.toFixed(1)}%</span><span>{(100-ratio).toFixed(1)}%</span>
+            </div>
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
+            {[{label:"Aceite 1",val:result.x},{label:"Aceite 2",val:result.y}].map(({label,val})=>(
+              <div key={label} style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:14, textAlign:"center" }}>
+                <div style={{ fontSize:11, color:"#a9d9cc", marginBottom:4, fontWeight:600 }}>{label}</div>
+                <div style={{ fontSize:26, fontWeight:700 }}>{val}</div>
+                <div style={{ fontSize:12, color:"#cdeae1" }}>ml</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:14 }}>
+            <div style={{ fontSize:11, letterSpacing:"0.04em", color:"#a9d9cc", marginBottom:10, fontWeight:600 }}>Concentración resultante</div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
+              {[{label:"THC",val:result.resultTHC,fixed:fixedCann==="THC"},{label:"CBD",val:result.resultCBD,fixed:fixedCann==="CBD"}].map(({label,val,fixed})=>(
+                <div key={label} style={{ marginBottom:6 }}>
+                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
+                    <span style={{ fontSize:13, color:"#e1f5ee", fontWeight:600 }}>{label}</span>
+                    <span style={{ fontSize:19, fontWeight:700 }}>{val}%</span>
+                  </div>
+                  <div style={{ textAlign:"right", fontSize:11, color:"#cdeae1" }}>≈ {pctToMgml(val)} mg/ml</div>
                 </div>
               ))}
             </div>
-            <div style={{ background:"#0a1206", borderRadius:8, padding:14 }}>
-              <div style={{ fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase", color:"#4a6030", marginBottom:10 }}>Concentración resultante</div>
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                {[{label:"THC",val:result.resultTHC,fixed:fixedCann==="THC"},{label:"CBD",val:result.resultCBD,fixed:fixedCann==="CBD"}].map(({label,val,fixed})=>(
-                  <div key={label} style={{ marginBottom:6 }}>
-                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline" }}>
-                      <span style={{ fontSize:13, color:"#7a9a50", fontWeight:600 }}>{label}</span>
-                      <span style={{ fontFamily:"'DM Mono',monospace", fontSize:20, fontWeight:700, color:fixed?"#a8c870":"#5a9a7a" }}>{val}%</span>
-                    </div>
-                    <div style={{ textAlign:"right", fontSize:10, color:"#3a5a30", fontFamily:"'DM Mono',monospace" }}>≈ {pctToMgml(val)} mg/ml</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        ) : (
-          <div style={{ textAlign:"center", padding:"12px 0" }}>
-            <div style={{ fontSize:26, marginBottom:10 }}>⚠</div>
-            <div style={{ color:"#c06060", fontSize:14, lineHeight:1.6 }}>{result?.warning}</div>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div style={{ background:"#fbecef", border:"1px solid #e3b8c1", borderRadius:16, padding:22, textAlign:"center" }}>
+          <div style={{ fontSize:26, marginBottom:10 }}>⚠</div>
+          <div style={{ color:"#8a2846", fontSize:14, lineHeight:1.6 }}>{result?.warning}</div>
+        </div>
+      )}
 
       {/* Botón informe en calc */}
       {result?.feasible && (
@@ -951,11 +941,9 @@ function CalcReportButton({ thc1, cbd1, thc2, cbd2, calcResult, calcVolume, fixe
   return (
     <>
       <button onClick={() => setOpen(true)} style={{
-        width:"100%", marginTop:12, padding:"13px 0",
-        background:"linear-gradient(135deg,#2a4a10,#1a3a28)",
-        border:"1px solid #4a7a20", borderRadius:10, color:"#a8c870",
-        fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif",
-        letterSpacing:"0.05em" }}>
+        width:"100%", marginTop:16, padding:"16px 0",
+        background:"#1f6b5c", border:"none", borderRadius:12, color:"#ffffff",
+        fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
         ↓ Generar informe PDF
       </button>
       {open && (
@@ -997,21 +985,21 @@ function TriangleChart({ oils, result, onTouch }) {
     const ctx = canvas.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
     const { tx, ty, thcMin, thcMax, cbdMin, cbdMax, ph } = getAxes(W,H);
 
-    ctx.fillStyle="#0a0f06"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
 
     // grid
-    ctx.strokeStyle="#1a2a10"; ctx.lineWidth=1;
+    ctx.strokeStyle="#eef0ec"; ctx.lineWidth=1;
     const thcR=thcMax-thcMin, cbdR=cbdMax-cbdMin;
     const tStep=thcR<=6?1:thcR<=15?2:5, cStep=cbdR<=6?1:cbdR<=15?2:5;
     for(let v=Math.ceil(thcMin);v<=thcMax;v+=tStep){ctx.beginPath();ctx.moveTo(tx(v),PAD.top);ctx.lineTo(tx(v),PAD.top+ph);ctx.stroke();}
     for(let v=Math.ceil(cbdMin);v<=cbdMax;v+=cStep){ctx.beginPath();ctx.moveTo(PAD.left,ty(v));ctx.lineTo(PAD.left+(W-PAD.left-PAD.right),ty(v));ctx.stroke();}
 
     // axis labels
-    ctx.fillStyle="#5a7040"; ctx.font="10px 'DM Mono',monospace"; ctx.textAlign="center";
+    ctx.fillStyle="#9aa094"; ctx.font="10px 'Inter',sans-serif"; ctx.textAlign="center";
     for(let v=Math.ceil(thcMin);v<=thcMax;v+=tStep) ctx.fillText(v+"%",tx(v),H-PAD.bottom+14);
     ctx.textAlign="right";
     for(let v=Math.ceil(cbdMin);v<=cbdMax;v+=cStep) ctx.fillText(v+"%",PAD.left-4,ty(v)+4);
-    ctx.fillStyle="#4a6030"; ctx.textAlign="center";
+    ctx.fillStyle="#6b7280"; ctx.textAlign="center";
     ctx.fillText("THC %",PAD.left+(W-PAD.left-PAD.right)/2,H-4);
     ctx.save(); ctx.translate(11,PAD.top+ph/2); ctx.rotate(-Math.PI/2); ctx.fillText("CBD %",0,0); ctx.restore();
 
@@ -1022,15 +1010,15 @@ function TriangleChart({ oils, result, onTouch }) {
     ctx.lineTo(tx(oils[1].thc),ty(oils[1].cbd));
     ctx.lineTo(tx(oils[2].thc),ty(oils[2].cbd));
     ctx.closePath();
-    ctx.fillStyle="#4a7a2022"; ctx.fill();
-    ctx.strokeStyle="#5a9a4099"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle="#e1f5ee88"; ctx.fill();
+    ctx.strokeStyle="#a9d9cc"; ctx.lineWidth=1.5; ctx.stroke();
 
     // vertices
     oils.forEach((o,i)=>{
       ctx.beginPath(); ctx.arc(tx(o.thc),ty(o.cbd),7,0,Math.PI*2);
-      ctx.fillStyle="#0a0f06"; ctx.fill();
+      ctx.fillStyle="#ffffff"; ctx.fill();
       ctx.strokeStyle=colors[i]; ctx.lineWidth=2.5; ctx.stroke();
-      ctx.fillStyle=colors[i]; ctx.font="bold 11px 'DM Sans',sans-serif";
+      ctx.fillStyle=colors[i]; ctx.font="bold 11px 'Inter',sans-serif";
       ctx.textAlign=tx(o.thc)>PAD.left+(W-PAD.left-PAD.right)/2?"right":"left";
       ctx.fillText("A"+(i+1), tx(o.thc)+(tx(o.thc)>PAD.left+(W-PAD.left-PAD.right)/2?-12:12), ty(o.cbd)-9);
     });
@@ -1038,19 +1026,19 @@ function TriangleChart({ oils, result, onTouch }) {
     // pin
     if(result?.feasible){
       const rx=tx(result.resultTHC), ry=ty(result.resultCBD);
-      ctx.strokeStyle="#f0d06066"; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+      ctx.strokeStyle="#1f6b5c66"; ctx.lineWidth=1; ctx.setLineDash([3,3]);
       ctx.beginPath(); ctx.moveTo(rx,PAD.top); ctx.lineTo(rx,PAD.top+ph); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(PAD.left,ry); ctx.lineTo(PAD.left+(W-PAD.left-PAD.right),ry); ctx.stroke();
       ctx.setLineDash([]);
       // pin shadow
       ctx.beginPath(); ctx.arc(rx,ry,9,0,Math.PI*2);
-      ctx.fillStyle="#f0d06033"; ctx.fill();
+      ctx.fillStyle="#1f6b5c33"; ctx.fill();
       ctx.beginPath(); ctx.arc(rx,ry,6,0,Math.PI*2);
-      ctx.fillStyle="#f0d060"; ctx.fill();
-      ctx.strokeStyle="#0a0f06"; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle="#1f6b5c"; ctx.fill();
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.stroke();
     } else if (onTouch) {
       // hint: tap anywhere inside
-      ctx.fillStyle="#3a5a2066"; ctx.font="11px 'DM Sans',sans-serif"; ctx.textAlign="center";
+      ctx.fillStyle="#9aa094"; ctx.font="11px 'Inter',sans-serif"; ctx.textAlign="center";
       ctx.fillText("Tocá dentro del triángulo", PAD.left+(W-PAD.left-PAD.right)/2, PAD.top+ph/2);
     }
   }
@@ -1080,8 +1068,8 @@ function TriangleChart({ oils, result, onTouch }) {
         onTouchMove={e => { e.preventDefault(); handleInteraction(e.touches[0].clientX, e.touches[0].clientY); }}
       />
       {onTouch && (
-        <div style={{position:"absolute",bottom:6,right:8,fontSize:9,color:"#2a4a20",
-          fontFamily:"'DM Mono',monospace",pointerEvents:"none"}}>
+        <div style={{position:"absolute",bottom:6,right:8,fontSize:10,color:"#9aa094",
+          fontFamily:"'Inter',sans-serif",pointerEvents:"none"}}>
           toque / arrastre
         </div>
       )}
@@ -1231,11 +1219,9 @@ function ThreeOilReportButton({ oils3, result3, vol3, target3THC, target3CBD }) 
   return (
     <>
       <button onClick={() => setOpen(true)} style={{
-        width:"100%", marginTop:12, padding:"13px 0",
-        background:"linear-gradient(135deg,#2a4a10,#1a3a28)",
-        border:"1px solid #4a7a20", borderRadius:10, color:"#a8c870",
-        fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif",
-        letterSpacing:"0.05em" }}>
+        width:"100%", marginTop:16, padding:"16px 0",
+        background:"#1f6b5c", border:"none", borderRadius:12, color:"#ffffff",
+        fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
         ↓ Generar informe PDF
       </button>
       {open && (
@@ -1404,11 +1390,9 @@ function FlorReportButton({ florData }) {
   return (
     <>
       <button onClick={() => { setOpen(true); setStep("disclaimer"); setStatus("idle"); }} style={{
-        width:"100%", marginTop:12, padding:"13px 0",
-        background:"linear-gradient(135deg,#2a4a10,#1a3a28)",
-        border:"1px solid #4a7a20", borderRadius:10, color:"#a8c870",
-        fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif",
-        letterSpacing:"0.05em" }}>
+        width:"100%", marginTop:16, padding:"16px 0",
+        background:"#1f6b5c", border:"none", borderRadius:12, color:"#ffffff",
+        fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
         ↓ Generar informe PDF
       </button>
       {open && (
@@ -1484,29 +1468,126 @@ function FlorReportButton({ florData }) {
 // ── Extracción desde flor ──────────────────────────────────────────────────────
 
 const TIPOS_EXTRACCION = [
-  { id:"oliva",  label:"Aceite de oliva", E:0.70 },
-  { id:"mct",    label:"Aceite MCT/coco", E:0.75 },
-  { id:"alcohol",label:"Alcohólica",      E:0.85 },
+  { id:"oliva",  label:"Oliva",      E:0.70 },
+  { id:"mct",    label:"MCT/coco",   E:0.75 },
+  { id:"alcohol",label:"Alcohólica", E:0.85 },
 ];
 
 const CANNABINOIDES = [
-  { id:"THC", color:"#a8c870" },
-  { id:"CBD", color:"#60b89a" },
-  { id:"CBG", color:"#e8a030" },
-  { id:"CBN", color:"#c890d0" },
+  { id:"THC", color:"#1f6b5c" },
+  { id:"CBD", color:"#d08a2a" },
+  { id:"CBG", color:"#7a4fc4" },
+  { id:"CBN", color:"#b8395a" },
 ];
 
 const GOTAS_POR_ML = 20; // 1 gota ≈ 0.05 ml
 
+// ── Componentes livianos con identidad "Hipercalculadora" (fondo claro) ───────
+
+function LightField({ label, hint, children }) {
+  return (
+    <div style={{ marginBottom:18 }}>
+      {label && <span style={{ display:"block", fontSize:14, fontWeight:600, color:"#3f443a", marginBottom:8 }}>{label}</span>}
+      {children}
+      {hint && <div style={{ fontSize:12, color:"#9aa094", marginTop:6, lineHeight:1.5 }}>{hint}</div>}
+    </div>
+  );
+}
+
+function LightInput({ value, onChange, unit, max=999999, step="0.1" }) {
+  const [display, setDisplay] = useState(String(value));
+  useEffect(() => { setDisplay(String(value)); }, [value]);
+  function handleFocus(e) { if (parseFloat(display)===0) { setDisplay(""); } e.target.select(); }
+  function handleBlur() { if (display==="" || isNaN(parseFloat(display))) { setDisplay("0"); onChange(0); } }
+  function handleChange(e) {
+    const v = e.target.value;
+    setDisplay(v);
+    const n = parseFloat(v);
+    if (!isNaN(n)) onChange(Math.min(n, max));
+  }
+  return (
+    <div style={{ display:"flex", alignItems:"center", background:"#ffffff",
+      border:"1px solid #e4e7e2", borderRadius:10 }}>
+      <input type="number" step={step} value={display}
+        onChange={handleChange} onFocus={handleFocus} onBlur={handleBlur}
+        style={{ flex:1, minWidth:0, width:0, background:"transparent", border:"none", outline:"none",
+          color:"#23261f", fontSize:16, fontWeight:500, padding:"13px 6px 13px 14px",
+          fontFamily:"'Inter',sans-serif", MozAppearance:"textfield" }} />
+      {unit && <span style={{ paddingRight:13, paddingLeft:4, color:"#6b7280", fontSize:13, fontWeight:600, flexShrink:0 }}>{unit}</span>}
+    </div>
+  );
+}
+
+function LightToggleGroup({ options, value, onChange, columns }) {
+  return (
+    <div style={{ display:"grid", gridTemplateColumns:`repeat(${columns || options.length}, 1fr)`, gap: columns===3?8:10 }}>
+      {options.map(o => {
+        const on = value === o.id;
+        return (
+          <button key={o.id} onClick={() => onChange(o.id)} style={{
+            padding:"13px 10px", borderRadius:10, cursor:"pointer", textAlign:"center",
+            background: on ? "#e1f5ee" : "#ffffff",
+            border: `1px solid ${on ? "#a9d9cc" : "#e4e7e2"}`,
+            fontFamily:"'Inter',sans-serif", fontSize:14, fontWeight:600,
+            color: on ? "#478f84" : "#3f443a", transition:"all 0.15s" }}>
+            {o.label}
+            {o.sub && <div style={{ fontSize:11, fontWeight:500, marginTop:3,
+              color: on ? "#478f84cc" : "#9aa094" }}>{o.sub}</div>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function LightChoice({ options, value, onChange }) {
+  return (
+    <div style={{ display:"grid", gap:10 }}>
+      {options.map(o => {
+        const on = value === o.id;
+        return (
+          <div key={o.id} onClick={() => onChange(o.id)} style={{
+            display:"flex", alignItems:"flex-start", gap:12, padding:14, borderRadius:10, cursor:"pointer",
+            background: on ? "#e1f5ee" : "#ffffff",
+            border: `1px solid ${on ? "#a9d9cc" : "#e4e7e2"}`, transition:"all 0.15s" }}>
+            <div style={{ width:18, height:18, borderRadius:"50%", flexShrink:0, marginTop:1,
+              border:`2px solid ${on ? "#2f8a76" : "#9aa094"}`, position:"relative" }}>
+              {on && <div style={{ position:"absolute", inset:3, borderRadius:"50%", background:"#2f8a76" }} />}
+            </div>
+            <div>
+              <b style={{ display:"block", fontSize:14, fontWeight:600, color: on ? "#478f84" : "#3f443a" }}>{o.label}</b>
+              <span style={{ display:"block", fontSize:12, color:"#6b7280", marginTop:2 }}>{o.sub}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LightCard({ eyebrow, num, title, children }) {
+  return (
+    <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:16, padding:"22px 20px", marginBottom:24 }}>
+      {eyebrow && <div style={{ fontSize:12, color:"#2f8a76", fontWeight:600, marginBottom:6 }}>{eyebrow}</div>}
+      {title && <div style={{ fontSize:17, fontWeight:700, color:"#1f6b5c", textTransform:"uppercase",
+        letterSpacing:"0.01em", marginBottom:18 }}>
+        {num && <span style={{ opacity:0.75 }}>{num}. </span>}{title}
+      </div>}
+      {children}
+    </div>
+  );
+}
+
 function FlorTab() {
   // perfil de la flor: mg/g de cada cannabinoide
-  const [perfil, setPerfil] = useState({ THC: 100, CBD: 0, CBG: 0, CBN: 0 });
-  const [activos, setActivos] = useState({ THC: true, CBD: false, CBG: false, CBN: false });
+  const [perfil, setPerfil] = useState({ THC: 19, CBD: 0, CBG: 0, CBN: 0 });
+  const [activos, setActivos] = useState({ THC: true, CBD: true, CBG: false, CBN: false });
   const [objetivo, setObjetivo] = useState("THC");      // cannabinoide objetivo C*
   const [targetMgml, setTargetMgml] = useState(20);      // concentración objetivo mg/ml
   const [volumen, setVolumen] = useState(30);            // ml de aceite final
   const [eficienciaPct, setEficienciaPct] = useState(70); // % editable
-  const [dosisOpen, setDosisOpen] = useState(false);
+  const [metodoExt, setMetodoExt] = useState("oliva");
+  const [concModo, setConcModo] = useState("conocida");  // "conocida" | "dosis"
   const [dosisDia, setDosisDia] = useState(0);    // mg/día
   const [gotasDia, setGotasDia] = useState(0);    // gotas/día
 
@@ -1514,7 +1595,7 @@ function FlorTab() {
   const P_obj = perfil[objetivo] || 0;
 
   // masa de flor según cannabinoide objetivo: m = (C* × V) / (P* × E)
-  const florG = (P_obj > 0 && E > 0)
+  const florG = (P_obj > 0 && E > 0 && targetMgml > 0 && volumen > 0)
     ? (targetMgml * volumen) / (P_obj * E)
     : 0;
 
@@ -1528,11 +1609,15 @@ function FlorTab() {
 
   const totalMgml = resultados.reduce((s, r) => s + r.mgml, 0);
 
+  // Concentración calculada desde dosis
+  const mgGota = gotasDia > 0 ? dosisDia / gotasDia : 0;
+  const concDesdeDosis = +(mgGota * GOTAS_POR_ML).toFixed(2);
+  const mlDia = +(gotasDia / GOTAS_POR_ML).toFixed(2);
+
   function setPerfilVal(id, val) { setPerfil(p => ({ ...p, [id]: val })); }
   function toggleActivo(id) {
     setActivos(a => {
       const next = { ...a, [id]: !a[id] };
-      // si desactivo el objetivo, muevo el objetivo a otro activo
       if (id === objetivo && !next[id]) {
         const otro = CANNABINOIDES.find(c => next[c.id]);
         if (otro) setObjetivo(otro.id);
@@ -1541,252 +1626,217 @@ function FlorTab() {
     });
   }
 
+  const faltaObjetivo = P_obj <= 0;
+
   return (
     <div>
-      {/* Eficiencia de extracción */}
-      <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:16, marginBottom:12 }}>
-        <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-          color:"#7a8a6a", marginBottom:10, fontWeight:600 }}>Eficiencia de extracción</div>
+      {/* ══ CARD 1 — ¿QUÉ FLOR TENÉS? ══ */}
+      <LightCard eyebrow="Esto define la materia prima que vas a usar" num="1" title="¿Qué flor tenés?">
 
-        {/* Campo manual */}
-        <NumInput label="Eficiencia" value={eficienciaPct} onChange={setEficienciaPct} unit="%" min={1} max={100} step="1" />
-
-        {/* Atajos sugeridos */}
-        <div style={{ fontSize:10, color:"#4a6030", marginTop:12, marginBottom:7, letterSpacing:"0.05em" }}>
-          Valores sugeridos según método:
-        </div>
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:6 }}>
-          {TIPOS_EXTRACCION.map(t => {
-            const sel = eficienciaPct === Math.round(t.E*100);
-            return (
-              <button key={t.id} onClick={() => setEficienciaPct(Math.round(t.E*100))} style={{
-                padding:"9px 6px", borderRadius:8, cursor:"pointer", textAlign:"center",
-                background: sel ? "#1a2e10" : "#0e1408",
-                border: `1px solid ${sel ? "#4a7a20" : "#2a3a1a"}`,
-                fontFamily:"'DM Sans',sans-serif", transition:"all 0.15s" }}>
-                <div style={{ fontSize:11, fontWeight:700, color: sel ? "#a8c870" : "#6a8a50", marginBottom:1 }}>{t.label}</div>
-                <div style={{ fontSize:10, color:"#4a6030", fontFamily:"'DM Mono',monospace" }}>{(t.E*100).toFixed(0)}%</div>
-              </button>
-            );
-          })}
-        </div>
-        <div style={{ fontSize:10, color:"#3a5030", marginTop:10, lineHeight:1.5 }}>
-          Tocá un método para cargar su eficiencia sugerida, o ajustá el valor a mano según tu experiencia.
-        </div>
-      </div>
-
-      {/* Perfil de la flor */}
-      <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:16, marginBottom:12 }}>
-        <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-          color:"#7a8a6a", marginBottom:6, fontWeight:600 }}>Perfil de la flor</div>
-        <div style={{ fontSize:11, color:"#4a6030", marginBottom:12 }}>
-          Potencia de cada cannabinoide en la flor (mg/g). Activá los que quieras incluir.
-        </div>
-        <div style={{ display:"grid", gap:8 }}>
-          {CANNABINOIDES.map(c => (
-            <div key={c.id} style={{ display:"flex", alignItems:"center", gap:10 }}>
-              <button onClick={() => toggleActivo(c.id)} style={{
-                width:42, padding:"8px 0", borderRadius:6, cursor:"pointer", flexShrink:0,
-                background: activos[c.id] ? c.color : "transparent",
-                border: `1px solid ${activos[c.id] ? c.color : "#2a3a1a"}`,
-                color: activos[c.id] ? "#0d1408" : "#3a5030",
-                fontFamily:"'DM Mono',monospace", fontSize:11, fontWeight:700 }}>
-                {c.id}
-              </button>
-              <div style={{ flex:1, opacity: activos[c.id] ? 1 : 0.35, pointerEvents: activos[c.id]?"auto":"none" }}>
-                <NumInput label="" value={perfil[c.id]} onChange={v => setPerfilVal(c.id, v)} unit="mg/g" max={400} step="1" />
+        <LightField label="Potencia de la flor (mg/g)" hint="Ingresá el dato de cromatografía de tu flor.">
+          <div style={{ display:"grid", gap:8 }}>
+            {CANNABINOIDES.filter(c => activos[c.id]).map(c => (
+              <div key={c.id} style={{ display:"flex", alignItems:"center", gap:10 }}>
+                <div style={{ width:52, flexShrink:0, padding:"12px 0", borderRadius:10, textAlign:"center",
+                  fontSize:13, fontWeight:700, border:"1px solid #a9d9cc", background:"#e1f5ee", color:"#478f84" }}>
+                  {c.id}
+                </div>
+                <div style={{ flex:1 }}>
+                  <LightInput value={perfil[c.id]} onChange={v => setPerfilVal(c.id, v)} unit="mg/g" max={400} step="1" />
+                </div>
+                {(c.id==="CBG" || c.id==="CBN") && (
+                  <button onClick={() => toggleActivo(c.id)} style={{ background:"none", border:"none",
+                    color:"#9aa094", fontSize:18, cursor:"pointer", padding:"0 4px" }}>✕</button>
+                )}
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Cannabinoide objetivo + concentración */}
-      <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:16, marginBottom:12 }}>
-        <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-          color:"#7a8a6a", marginBottom:12, fontWeight:600 }}>Objetivo de formulación</div>
-
-        <label style={{ fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase",
-          color:"#7a8a6a", fontWeight:600, display:"block", marginBottom:6 }}>Cannabinoide objetivo</label>
-        <div style={{ display:"flex", gap:6, marginBottom:14, flexWrap:"wrap" }}>
-          {CANNABINOIDES.filter(c => activos[c.id]).map(c => (
-            <button key={c.id} onClick={() => setObjetivo(c.id)} style={{
-              padding:"7px 16px", borderRadius:6, cursor:"pointer",
-              background: objetivo===c.id ? c.color : "transparent",
-              border: `1px solid ${objetivo===c.id ? c.color : "#2a3a1a"}`,
-              color: objetivo===c.id ? "#0d1408" : "#5a7040",
-              fontFamily:"'DM Mono',monospace", fontSize:12, fontWeight:700 }}>
-              {c.id}
-            </button>
-          ))}
-        </div>
-
-        {/* Panel colapsable: calcular concentración desde dosis */}
-        {(() => {
-          const mgGota = gotasDia > 0 ? dosisDia / gotasDia : 0;
-          const concObjetivo = +(mgGota * GOTAS_POR_ML).toFixed(2);
-          const mlDia = +(gotasDia / GOTAS_POR_ML).toFixed(2);
-          return (
-            <div style={{ marginBottom:12, border:"1px solid #2a3a1a", borderRadius:10, overflow:"hidden" }}>
-              <button onClick={() => setDosisOpen(o => !o)} style={{
-                width:"100%", padding:"11px 14px", background:"#0e1408", border:"none", cursor:"pointer",
-                display:"flex", alignItems:"center", justifyContent:"space-between",
-                fontFamily:"'DM Sans',sans-serif" }}>
-                <span style={{ fontSize:12, color:"#8aaa60", fontWeight:600, textAlign:"left" }}>
-                  ¿No sabés la concentración objetivo? Calculala desde la dosis
-                </span>
-                <span style={{ fontSize:14, color:"#5a7040", transform: dosisOpen?"rotate(180deg)":"none", transition:"transform 0.2s" }}>⌄</span>
+            ))}
+            {!(activos.CBG && activos.CBN) && (
+              <button onClick={() => {
+                if (!activos.CBG) toggleActivo("CBG"); else if (!activos.CBN) toggleActivo("CBN");
+              }} style={{ width:"100%", padding:"12px 0", background:"#ffffff", border:"1px dashed #e4e7e2",
+                borderRadius:10, color:"#6b7280", fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
+                + Agregar {!activos.CBG ? "CBG" : "CBN"}
               </button>
+            )}
+          </div>
+        </LightField>
 
-              {dosisOpen && (
-                <div style={{ padding:"14px", background:"#0a1206" }}>
-                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
-                    <NumInput label="Dosis indicada" value={dosisDia} onChange={setDosisDia} unit="mg/día" max={2000} step="1" />
-                    <NumInput label="Gotas por día" value={gotasDia} onChange={setGotasDia} unit="gotas" max={200} step="1" />
+        <LightField label="Método de extracción" hint="Define la eficiencia sugerida. Podés ajustarla a mano abajo.">
+          <LightToggleGroup columns={3} value={metodoExt}
+            onChange={id => { setMetodoExt(id); const t = TIPOS_EXTRACCION.find(t=>t.id===id); if (t) setEficienciaPct(Math.round(t.E*100)); }}
+            options={TIPOS_EXTRACCION.map(t => ({ id:t.id, label:t.label, sub:(t.E*100).toFixed(0)+"%" }))} />
+        </LightField>
+
+        <LightField label="Eficiencia de extracción">
+          <LightInput value={eficienciaPct} onChange={setEficienciaPct} unit="%" max={100} step="1" />
+        </LightField>
+      </LightCard>
+
+      {/* ══ CARD 2 — ¿QUÉ QUERÉS PREPARAR? ══ */}
+      <LightCard eyebrow="Esto define el aceite que vas a obtener" num="2" title="¿Qué querés preparar?">
+
+        <LightField label="Cannabinoide objetivo">
+          <LightToggleGroup columns={CANNABINOIDES.filter(c=>activos[c.id]).length} value={objetivo} onChange={setObjetivo}
+            options={CANNABINOIDES.filter(c => activos[c.id]).map(c => ({ id:c.id, label:c.id }))} />
+        </LightField>
+
+        <LightField label="¿Ya conocés la concentración del aceite?">
+          <LightChoice value={concModo} onChange={setConcModo} options={[
+            { id:"conocida", label:"Sí, ya la conozco", sub:"La ingreso directamente en mg/ml." },
+            { id:"dosis",    label:"No, la calculo desde la dosis", sub:"Tengo la dosis médica en mg/día." },
+          ]} />
+        </LightField>
+
+        {concModo === "dosis" && (
+          <div style={{ background:"#f7f8f6", border:"1px solid #e4e7e2", borderRadius:12, padding:16, marginBottom:18 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
+              <LightField label="Dosis indicada">
+                <LightInput value={dosisDia} onChange={setDosisDia} unit="mg/día" max={2000} step="1" />
+              </LightField>
+              <LightField label="Gotas por día">
+                <LightInput value={gotasDia} onChange={setGotasDia} unit="gotas" max={200} step="1" />
+              </LightField>
+            </div>
+
+            {dosisDia > 0 && gotasDia > 0 ? (
+              <>
+                <div style={{ display:"flex", justifyContent:"space-around", background:"#ffffff",
+                  border:"1px solid #e4e7e2", borderRadius:8, padding:"9px 10px", marginBottom:10, fontSize:12, color:"#6b7280", fontWeight:500 }}>
+                  <span>{mlDia} ml/día</span>
+                  <span>{mgGota.toFixed(2)} mg/gota</span>
+                </div>
+                <div style={{ background:"#e1f5ee", border:"1px solid #a9d9cc", borderRadius:10, padding:14, textAlign:"center", marginBottom:12 }}>
+                  <div style={{ fontSize:11, color:"#478f84", letterSpacing:"0.06em", textTransform:"uppercase", fontWeight:600, marginBottom:4 }}>
+                    Concentración objetivo
                   </div>
-
-                  {dosisDia > 0 && gotasDia > 0 ? (
-                    <>
-                      <div style={{ display:"flex", justifyContent:"space-around", background:"#0e1a09",
-                        borderRadius:8, padding:"8px 10px", marginBottom:10 }}>
-                        <span style={{ fontSize:11, color:"#5a7040", fontFamily:"'DM Mono',monospace" }}>
-                          {mlDia} ml/día
-                        </span>
-                        <span style={{ fontSize:11, color:"#5a7040", fontFamily:"'DM Mono',monospace" }}>
-                          {mgGota.toFixed(2)} mg/gota
-                        </span>
-                      </div>
-
-                      <div style={{ background:"#0e1a09", border:"1px solid #4a7a20", borderRadius:8,
-                        padding:"12px", textAlign:"center", marginBottom:10 }}>
-                        <div style={{ fontSize:10, color:"#5a7040", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>
-                          Concentración objetivo
-                        </div>
-                        <div style={{ fontSize:28, fontWeight:700, color:"#a8c870", fontFamily:"'DM Mono',monospace", lineHeight:1 }}>
-                          {concObjetivo} <span style={{ fontSize:14 }}>mg/ml</span>
-                        </div>
-                      </div>
-
-                      <button onClick={() => { setTargetMgml(concObjetivo); setDosisOpen(false); }} style={{
-                        width:"100%", padding:"11px 0", background:"linear-gradient(135deg,#4a7a1a,#2a6a3a)",
-                        border:"none", borderRadius:8, color:"#f0f8e0", fontSize:13, fontWeight:700,
-                        cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                        Usar esta concentración →
-                      </button>
-                    </>
-                  ) : (
-                    <div style={{ fontSize:11, color:"#4a6030", textAlign:"center", padding:"6px 0" }}>
-                      Completá dosis y gotas para calcular
-                    </div>
-                  )}
-
-                  <div style={{ fontSize:10, color:"#3a5030", lineHeight:1.5, marginTop:12,
-                    borderTop:"1px solid #1a2a10", paddingTop:10 }}>
-                    1 gota ≈ 0,05 ml (20 gotas = 1 ml). La concentración la elegís vos para que la dosis diaria
-                    entre en una cantidad de gotas cómoda. La dosis en mg/día la define el médico tratante.
+                  <div style={{ fontSize:26, fontWeight:800, color:"#1f6b5c" }}>
+                    {concDesdeDosis} <span style={{ fontSize:14 }}>mg/ml</span>
                   </div>
                 </div>
-              )}
+                <button onClick={() => { setTargetMgml(concDesdeDosis); setConcModo("conocida"); }} style={{
+                  width:"100%", padding:"12px 0", background:"#1f6b5c", border:"none", borderRadius:10,
+                  color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
+                  Usar esta concentración →
+                </button>
+              </>
+            ) : (
+              <div style={{ fontSize:12, color:"#9aa094", textAlign:"center", padding:"6px 0" }}>
+                Completá dosis y gotas para calcular
+              </div>
+            )}
+
+            <div style={{ fontSize:11, color:"#9aa094", lineHeight:1.5, marginTop:12, borderTop:"1px solid #e4e7e2", paddingTop:10 }}>
+              1 gota ≈ 0,05 ml (20 gotas = 1 ml). La concentración la elegís vos para que la dosis diaria
+              entre en una cantidad de gotas cómoda. La dosis en mg/día la define el médico tratante.
             </div>
-          );
-        })()}
+          </div>
+        )}
 
-        <div style={{ display:"grid", gap:10 }}>
-          <NumInput label={objetivo + " objetivo"} value={targetMgml} onChange={setTargetMgml} unit="mg/ml" max={100} step="0.5" />
-          <NumInput label="Volumen final de aceite" value={volumen} onChange={setVolumen} unit="ml" min={1} max={5000} step="1" />
+        <LightField label={objetivo + " objetivo"}>
+          <LightInput value={targetMgml} onChange={setTargetMgml} unit="mg/ml" max={100} step="0.5" />
+        </LightField>
+
+        <LightField label="Volumen final de aceite">
+          <LightInput value={volumen} onChange={setVolumen} unit="ml" max={5000} step="1" />
+        </LightField>
+      </LightCard>
+
+      {/* ══ CARD 3 — RESUMEN + RESULTADO ══ */}
+      <LightCard eyebrow="Confirmá los datos antes de leer el resultado" num="3" title="Resultado">
+
+        {/* Resumen de la formulación */}
+        <div style={{ fontSize:13, fontWeight:700, color:"#6b7280", textTransform:"uppercase",
+          letterSpacing:"0.04em", marginBottom:14 }}>Resumen de la formulación</div>
+        <div style={{ marginBottom:22 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"11px 0", borderBottom:"1px solid #eef0ec" }}>
+            <span style={{ fontSize:13, color:"#6b7280" }}>Flor</span>
+            <span style={{ fontSize:14, color:"#23261f", fontWeight:600 }}>
+              {CANNABINOIDES.filter(c=>activos[c.id]).map(c => `${c.id} ${perfil[c.id]}`).join(" · ")} <span style={{color:"#9aa094",fontWeight:500}}>mg/g</span>
+            </span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"11px 0", borderBottom:"1px solid #eef0ec" }}>
+            <span style={{ fontSize:13, color:"#6b7280" }}>Extracción</span>
+            <span style={{ fontSize:14, color:"#23261f", fontWeight:600 }}>{TIPOS_EXTRACCION.find(t=>t.id===metodoExt)?.label || "Manual"} · {eficienciaPct}%</span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"11px 0", borderBottom:"1px solid #eef0ec" }}>
+            <span style={{ fontSize:13, color:"#6b7280" }}>Objetivo</span>
+            <span style={{ fontSize:14, color:"#23261f", fontWeight:600 }}>{objetivo} {targetMgml} mg/ml</span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", padding:"11px 0" }}>
+            <span style={{ fontSize:13, color:"#6b7280" }}>Volumen</span>
+            <span style={{ fontSize:14, color:"#23261f", fontWeight:600 }}>{volumen} ml</span>
+          </div>
         </div>
-      </div>
 
-      {/* Slider de concentración objetivo */}
-      <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:16, marginBottom:12 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-          <span style={{ fontSize:11, color:"#6a8a50", fontWeight:600 }}>{objetivo} objetivo</span>
-          <span style={{ fontFamily:"'DM Mono',monospace", fontSize:14, fontWeight:700, color:"#a8c870" }}>{targetMgml} mg/ml</span>
-        </div>
-        <style>{`
-          .flor-slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;
-            background:linear-gradient(90deg,#2a4a20,#8fba3a);outline:none;cursor:pointer;}
-          .flor-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
-            background:#d4e8b0;border:3px solid #0a0f06;box-shadow:0 0 0 2px #8fba3a88;cursor:pointer;}
-          .flor-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;
-            background:#d4e8b0;border:3px solid #0a0f06;cursor:pointer;}
-        `}</style>
-        <input type="range" min={0} max={50} step={0.5} value={targetMgml}
-          onChange={e => setTargetMgml(+e.target.value)} className="flor-slider" />
-        <div style={{ display:"flex", justifyContent:"space-between", marginTop:4, fontSize:10, color:"#3a5030", fontFamily:"'DM Mono',monospace" }}>
-          <span>0</span><span>25</span><span>50 mg/ml</span>
-        </div>
-      </div>
-
-      {/* RESULTADO */}
-      <div style={{ background: florG>0 ? "#0e1a09":"#1a0e0e",
-        border:`1px solid ${florG>0?"#4a7a20":"#7a2020"}`,
-        borderRadius:12, padding:20, position:"relative", overflow:"hidden" }}>
-        <div style={{ position:"absolute", top:0, left:0, right:0, height:3,
-          background: florG>0 ? "linear-gradient(90deg,#8fba3a,#3a9a7a)" : "linear-gradient(90deg,#c04040,#803030)" }} />
-
-        {florG > 0 ? (
+        {faltaObjetivo ? (
+          <div style={{ background:"#fbecef", border:"1px solid #e3b8c1", borderRadius:12, padding:18, textAlign:"center" }}>
+            <div style={{ fontSize:24, marginBottom:8 }}>⚠</div>
+            <div style={{ color:"#8a2846", fontSize:13, lineHeight:1.6 }}>
+              Cargá la potencia de {objetivo} en la flor para calcular.
+            </div>
+          </div>
+        ) : (
           <>
-            {/* Flor necesaria — destacado */}
-            <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-              color:"#4a7a20", marginBottom:14, fontWeight:700 }}>Resultado</div>
-
-            <div style={{ background:"#0a1206", borderRadius:10, padding:"16px", marginBottom:14,
-              textAlign:"center", border:"1px solid #2a4a1a" }}>
-              <div style={{ fontSize:10, color:"#5a7040", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:4 }}>
-                Flor a utilizar
+            {/* Hero */}
+            <div style={{ background:"linear-gradient(160deg, #1f6b5c, #17594c)", borderRadius:16,
+              padding:"30px 20px", textAlign:"center", marginBottom:16, color:"#fff" }}>
+              <div style={{ fontSize:13, letterSpacing:"0.06em", textTransform:"uppercase", color:"#a9d9cc",
+                marginBottom:10, fontWeight:600 }}>Necesitás</div>
+              <div style={{ fontSize:48, fontWeight:800, lineHeight:1, letterSpacing:"-0.02em" }}>
+                {florG.toFixed(1)}
               </div>
-              <div style={{ fontSize:38, fontWeight:700, color:"#a8c870", fontFamily:"'DM Mono',monospace", lineHeight:1 }}>
-                {florG.toFixed(2)}
-              </div>
-              <div style={{ fontSize:13, color:"#5a7040", marginTop:2 }}>gramos</div>
+              <div style={{ fontSize:15, color:"#cdeae1", marginTop:6 }}>g de flor</div>
             </div>
 
-            {/* Perfil final del aceite */}
-            <div style={{ fontSize:10, letterSpacing:"0.1em", textTransform:"uppercase",
-              color:"#4a6030", marginBottom:10 }}>Perfil final del aceite ({volumen} ml)</div>
+            {/* Por qué */}
+            <div style={{ background:"#f0f7f4", border:"1px solid #d5e9e2", borderRadius:10,
+              padding:"14px 16px", marginBottom:16, fontSize:13, color:"#3f443a", lineHeight:1.6 }}>
+              Para preparar <b>{volumen} ml</b> de aceite con una concentración de <b>{targetMgml} mg/ml</b> necesitás
+              aproximadamente <b>{florG.toFixed(1)} g</b> de esta flor, considerando una eficiencia de extracción del <b>{eficienciaPct}%</b>.
+            </div>
 
-            <div style={{ display:"grid", gap:8, marginBottom:14 }}>
+            {/* Perfil final */}
+            <div style={{ fontSize:13, fontWeight:700, color:"#6b7280", textTransform:"uppercase",
+              letterSpacing:"0.04em", marginBottom:12 }}>Perfil final del aceite ({volumen} ml)</div>
+            <div style={{ marginBottom:8 }}>
               {resultados.map(r => (
-                <div key={r.id} style={{ background:"#0a1206", borderRadius:8, padding:"10px 14px",
-                  display:"flex", alignItems:"center", justifyContent:"space-between", border:`1px solid ${r.color}22` }}>
-                  <span style={{ fontFamily:"'DM Mono',monospace", fontSize:13, fontWeight:700, color:r.color }}>{r.id}</span>
+                <div key={r.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
+                  background:"#f7f8f6", border:"1px solid #eef0ec", borderRadius:10, padding:"13px 15px", marginBottom:8 }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+                    <span style={{ width:10, height:10, borderRadius:3, background:r.color, display:"inline-block" }} />
+                    <span style={{ fontSize:14, fontWeight:700, color:r.color }}>{r.id}</span>
+                  </div>
                   <div style={{ textAlign:"right" }}>
-                    <div style={{ fontFamily:"'DM Mono',monospace", fontSize:18, fontWeight:700, color:r.color }}>{r.mgml} mg/ml</div>
-                    <div style={{ fontSize:10, color:"#3a5a30", fontFamily:"'DM Mono',monospace" }}>
-                      {r.pct}% · {(r.mgml/GOTAS_POR_ML).toFixed(2)} mg/gota
-                    </div>
+                    <div style={{ fontSize:18, fontWeight:700, color:"#23261f" }}>{r.mgml} mg/ml</div>
+                    <div style={{ fontSize:11, color:"#6b7280", marginTop:1 }}>{r.pct}% · {(r.mgml/GOTAS_POR_ML).toFixed(2)} mg/gota</div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Proporción entre cannabinoides — tabla */}
+            {/* Proporción */}
             {resultados.length > 1 && totalMgml > 0 && (
-              <div style={{ background:"#0a1206", borderRadius:8, padding:14 }}>
-                <div style={{ fontSize:9, letterSpacing:"0.1em", textTransform:"uppercase", color:"#4a6030", marginBottom:10 }}>
-                  Proporción entre cannabinoides
-                </div>
-                {resultados.map((r, i) => (
+              <div style={{ background:"#f7f8f6", border:"1px solid #eef0ec", borderRadius:10, padding:15, marginTop:8 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:"#6b7280", textTransform:"uppercase",
+                  letterSpacing:"0.04em", marginBottom:12 }}>Proporción entre cannabinoides</div>
+                {resultados.map((r,i) => (
                   <div key={r.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-                    padding:"7px 0", borderBottom: i < resultados.length-1 ? "1px solid #1a2a10" : "none" }}>
-                    <span style={{ display:"flex", alignItems:"center", gap:8 }}>
-                      <span style={{ width:10, height:10, borderRadius:2, background:r.color, display:"inline-block" }} />
-                      <span style={{ fontFamily:"'DM Mono',monospace", fontSize:13, fontWeight:700, color:r.color }}>{r.id}</span>
-                    </span>
-                    <span style={{ fontFamily:"'DM Mono',monospace", fontSize:16, fontWeight:700, color:"#c8dca0" }}>
-                      {(r.mgml/totalMgml*100).toFixed(0)}%
-                    </span>
+                    padding:"8px 0", borderBottom: i<resultados.length-1?"1px solid #eef0ec":"none" }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+                      <span style={{ width:11, height:11, borderRadius:3, background:r.color, display:"inline-block" }} />
+                      <span style={{ fontSize:14, fontWeight:700, color:r.color }}>{r.id}</span>
+                    </div>
+                    <span style={{ fontSize:17, fontWeight:700, color:"#23261f" }}>{(r.mgml/totalMgml*100).toFixed(0)}%</span>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Botón informe PDF */}
+            {/* PDF */}
             <FlorReportButton florData={{
               volumen, targetMgml, objetivo,
               florG: florG.toFixed(2),
-              eficiencia: (E*100).toFixed(0),
+              eficiencia: eficienciaPct,
               perfilFlor: CANNABINOIDES.filter(c=>activos[c.id]).map(c=>({id:c.id, mgg:perfil[c.id]})),
               perfilFinal: resultados.map(r=>({
                 id:r.id, mgml:r.mgml, pct:r.pct,
@@ -1794,15 +1844,8 @@ function FlorTab() {
               })),
             }} />
           </>
-        ) : (
-          <div style={{ textAlign:"center", padding:"12px 0" }}>
-            <div style={{ fontSize:26, marginBottom:10 }}>⚠</div>
-            <div style={{ color:"#c06060", fontSize:13, lineHeight:1.6 }}>
-              Cargá la potencia del cannabinoide objetivo ({objetivo}) en la flor para calcular.
-            </div>
-          </div>
         )}
-      </div>
+      </LightCard>
     </div>
   );
 }
@@ -1811,38 +1854,36 @@ function FlorTab() {
 
 function WelcomeGate({ onAccept }) {
   return (
-    <div style={{ position:"fixed", inset:0, background:"#050803", zIndex:2000,
+    <div style={{ position:"fixed", inset:0, background:"#f7f8f6", zIndex:2000,
       display:"flex", alignItems:"center", justifyContent:"center", padding:16,
-      fontFamily:"'DM Sans',sans-serif", overflowY:"auto" }}>
+      fontFamily:"'Inter',sans-serif", overflowY:"auto" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         * { box-sizing:border-box; }
       `}</style>
-      <div style={{ background:"#131a0d", border:"1px solid #4a7a20", borderRadius:16,
+      <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:16,
         padding:"30px 26px", width:"100%", maxWidth:440, position:"relative", margin:"auto" }}>
         <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"16px 16px 0 0",
-          background:"linear-gradient(90deg,#8fba3a,#3a9a7a)" }} />
+          background:"#1f6b5c" }} />
 
-        {/* Título */}
         <div style={{ textAlign:"center", marginBottom:22 }}>
           <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
-            color:"#4a6030", marginBottom:6 }}>Calculadora de formulación</div>
-          <h1 style={{ margin:0, fontSize:20, fontWeight:700, color:"#a8c870", letterSpacing:"-0.02em", lineHeight:1.3 }}>
+            color:"#9aa094", marginBottom:6, fontWeight:600 }}>Calculadora de formulación</div>
+          <h1 style={{ margin:0, fontSize:22, fontWeight:800, color:"#23261f", letterSpacing:"-0.02em", lineHeight:1.3 }}>
             Aceite de Cannabis Medicinal
           </h1>
-          <div style={{ fontSize:12, color:"#4a7030", marginTop:3, fontFamily:"'DM Mono',monospace" }}>Blend</div>
+          <div style={{ fontSize:13, color:"#1f6b5c", marginTop:4, fontWeight:700 }}>Blend</div>
         </div>
 
-        {/* Aviso */}
-        <div style={{ borderTop:"1px solid #2a3a1a", paddingTop:18, marginBottom:22 }}>
-          <div style={{ fontSize:11, letterSpacing:"0.15em", textTransform:"uppercase",
-            color:"#5a8030", marginBottom:12, fontWeight:700, textAlign:"center" }}>
+        <div style={{ borderTop:"1px solid #e4e7e2", paddingTop:18, marginBottom:22 }}>
+          <div style={{ fontSize:12, letterSpacing:"0.1em", textTransform:"uppercase",
+            color:"#8a2846", marginBottom:12, fontWeight:700, textAlign:"center" }}>
             Aviso importante
           </div>
           {DISCLAIMER_TEXT.map((p, i) => (
             <p key={i} style={{
-              fontSize:12,
-              color: i===DISCLAIMER_TEXT.length-1 ? "#a8c870" : "#8aaa70",
+              fontSize:13,
+              color: i===DISCLAIMER_TEXT.length-1 ? "#23261f" : "#6b7280",
               lineHeight:1.65,
               fontWeight: i===DISCLAIMER_TEXT.length-1 ? 600 : 400,
               fontStyle: i===DISCLAIMER_TEXT.length-1 ? "italic" : "normal",
@@ -1851,15 +1892,60 @@ function WelcomeGate({ onAccept }) {
           ))}
         </div>
 
-        {/* Botón */}
         <button onClick={onAccept} style={{
-          width:"100%", padding:"14px 0",
-          background:"linear-gradient(135deg,#4a7a1a,#2a6a3a)",
-          border:"none", borderRadius:10, color:"#f0f8e0",
-          fontSize:15, fontWeight:700, cursor:"pointer",
-          fontFamily:"'DM Sans',sans-serif", letterSpacing:"0.02em" }}>
+          width:"100%", padding:"15px 0",
+          background:"#1f6b5c", border:"none", borderRadius:10, color:"#fff",
+          fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
           Acepto y continúo
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Pantalla de entrada: elección de tarea ─────────────────────────────────────
+
+function TaskEntry({ onChoose }) {
+  const cards = [
+    {
+      id:"flor", emoji:"🌿", title:"Preparar un aceite desde una flor",
+      desc:"Calculá cuántos gramos de flor necesitás para preparar un aceite con la concentración que buscás.",
+      btn:"Preparar aceite desde flor",
+    },
+    {
+      id:"mezcla", emoji:"🧪", title:"Mezclar aceites existentes",
+      desc:"Calculá en qué proporción mezclar dos o tres aceites para obtener la concentración que buscás.",
+      btn:"Mezclar aceites",
+    },
+  ];
+  return (
+    <div style={{ minHeight:"100vh", background:"#f7f8f6", fontFamily:"'Inter',sans-serif",
+      color:"#23261f", padding:"36px 16px" }}>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');`}</style>
+      <div style={{ maxWidth:460, margin:"0 auto" }}>
+        <div style={{ textAlign:"center", marginBottom:32 }}>
+          <div style={{ fontSize:12, letterSpacing:"0.1em", textTransform:"uppercase",
+            color:"#9aa094", marginBottom:8, fontWeight:600 }}>Formulador Blend</div>
+          <h1 style={{ fontSize:28, fontWeight:800, letterSpacing:"-0.02em", marginBottom:8 }}>¿Qué querés hacer?</h1>
+          <p style={{ fontSize:14, color:"#6b7280", lineHeight:1.5 }}>Elegí qué necesitás hacer.</p>
+        </div>
+
+        <div style={{ display:"grid", gap:14 }}>
+          {cards.map(c => (
+            <div key={c.id} style={{ background:"#ffffff", border:"1px solid #e4e7e2",
+              borderRadius:16, padding:"22px 20px" }}>
+              <div style={{ fontSize:28, marginBottom:10 }}>{c.emoji}</div>
+              <div style={{ fontSize:17, fontWeight:700, color:"#23261f", marginBottom:6 }}>{c.title}</div>
+              <div style={{ fontSize:13, color:"#6b7280", lineHeight:1.55, marginBottom:16 }}>{c.desc}</div>
+              <button onClick={() => onChoose(c.id)} style={{
+                width:"100%", padding:"14px 0", background:"#1f6b5c", border:"none",
+                borderRadius:10, color:"#fff", fontSize:14, fontWeight:700, cursor:"pointer",
+                fontFamily:"'Inter',sans-serif" }}>
+                {c.btn}
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1892,6 +1978,7 @@ export default function App() {
   const [name3, setName3] = useState("Aceite 3");
 
   const [mainMode, setMainMode] = useState("flor"); // "flor" | "mezcla"
+  const [entered, setEntered] = useState(false); // pantalla "¿Qué querés hacer?"
   const [oilMode, setOilMode] = useState(2);   // 2 or 3
   const [inputUnit, setInputUnit] = useState("mgml");
   const [tab, setTab]         = useState("rango");
@@ -1919,11 +2006,16 @@ export default function App() {
 
   if (!accepted) return <WelcomeGate onAccept={handleAccept} />;
 
+  if (!entered) return <TaskEntry onChoose={(id) => { setMainMode(id); setEntered(true); }} />;
+
   return (
-    <div style={{ minHeight:"100vh", background:"#0a0f06", fontFamily:"'DM Sans',sans-serif",
-      color:"#c8dca0", padding:"28px 16px" }}>
+    <div style={{ minHeight:"100vh",
+      background: "#f7f8f6",
+      fontFamily:"'Inter',sans-serif",
+      color: "#23261f",
+      padding:"28px 16px" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         * { box-sizing:border-box; }
         input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
         input[type=number]{-moz-appearance:textfield;}
@@ -1933,22 +2025,26 @@ export default function App() {
 
         {/* Header */}
         <div style={{ textAlign:"center", marginBottom:14 }}>
-          <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase", color:"#4a6030", marginBottom:5 }}>Calculadora de formulación</div>
-          <h1 style={{ margin:0, fontSize:22, fontWeight:700, color:"#a8c870", letterSpacing:"-0.02em" }}>
+          <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
+            color:"#9aa094", marginBottom:5, fontWeight:600 }}>Calculadora de formulación</div>
+          <h1 style={{ margin:0, fontSize:22, fontWeight:800, letterSpacing:"-0.02em",
+            color:"#23261f" }}>
             Aceite de Cannabis Medicinal
           </h1>
-          <div style={{ fontSize:12, color:"#4a7030", marginTop:3, fontFamily:"'DM Mono',monospace" }}>Blend</div>
+          <div style={{ fontSize:12, marginTop:3, color:"#1f6b5c", fontWeight:700 }}>Blend</div>
         </div>
 
         {/* Modo principal: Flor / Mezcla */}
-        <div style={{ display:"flex", gap:4, background:"#0e1408", border:"1px solid #2a3a1a",
+        <div style={{ display:"flex", gap:4,
+          background:"#ffffff",
+          border:"1px solid #e4e7e2",
           borderRadius:10, padding:4, marginBottom:16 }}>
           {[{id:"flor",label:"Desde flor"},{id:"mezcla",label:"Mezcla de aceites"}].map(o => (
             <button key={o.id} onClick={() => setMainMode(o.id)} style={{
               flex:1, padding:"10px 0", borderRadius:7, border:"none", cursor:"pointer",
-              fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:700,
-              background: mainMode===o.id ? "#2a4a20" : "transparent",
-              color: mainMode===o.id ? "#a8c870" : "#4a6030",
+              fontFamily:"'Inter',sans-serif", fontSize:13, fontWeight:700,
+              background: mainMode===o.id ? "#e1f5ee" : "transparent",
+              color: mainMode===o.id ? "#1f6b5c" : "#9aa094",
               transition:"all 0.2s"
             }}>{o.label}</button>
           ))}
@@ -1961,14 +2057,14 @@ export default function App() {
         {mainMode === "mezcla" && <>
 
         {/* 2/3 toggle — between title and oil cards */}
-        <div style={{ display:"flex", gap:4, background:"#0e1408", border:"1px solid #2a3a1a",
-          borderRadius:8, padding:3, marginBottom:12, width:"fit-content" }}>
+        <div style={{ display:"flex", gap:4, background:"#ffffff", border:"1px solid #e4e7e2",
+          borderRadius:10, padding:4, marginBottom:14, width:"fit-content" }}>
           {[2,3].map(n => (
             <button key={n} onClick={() => setOilMode(n)} style={{
-              padding:"5px 18px", borderRadius:5, border:"none", cursor:"pointer",
-              fontFamily:"'DM Mono',monospace", fontSize:12, fontWeight:700,
-              background: oilMode===n ? (n===2?"#2a4a20":"#3a2008") : "transparent",
-              color: oilMode===n ? (n===2?"#a8c870":"#e8a030") : "#3a5030",
+              padding:"8px 20px", borderRadius:7, border:"none", cursor:"pointer",
+              fontFamily:"'Inter',sans-serif", fontSize:13, fontWeight:700,
+              background: oilMode===n ? "#e1f5ee" : "transparent",
+              color: oilMode===n ? "#1f6b5c" : "#9aa094",
               transition:"all 0.2s"
             }}>{n} aceites</button>
           ))}
@@ -1987,9 +2083,9 @@ export default function App() {
         {oilMode === 3 && (
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
             <OilCard num="3" thc={thc3} cbd={cbd3} onTHC={setThc3} onCBD={setCbd3} color="#e8a030" name={name3} onName={setName3} inputUnit={inputUnit} />
-            <div style={{ background:"#0d1209", border:"1px dashed #2a3a1a", borderRadius:12,
+            <div style={{ background:"#f7f8f6", border:"1px dashed #e4e7e2", borderRadius:14,
               display:"flex", alignItems:"center", justifyContent:"center" }}>
-              <span style={{ fontSize:11, color:"#2a3a1a", fontFamily:"'DM Mono',monospace" }}>A3 cargado</span>
+              <span style={{ fontSize:12, color:"#9aa094", fontWeight:600 }}>A3 cargado</span>
             </div>
           </div>
         )}
@@ -1997,22 +2093,19 @@ export default function App() {
         {/* Main tabs — only rango+calc when 2 oils; only calc (target) when 3 oils */}
         {oilMode === 2 && (
           <>
-            <Toggle value={tab} onChange={setTab} opts={["rango","calc"]} colors={["#3a7a6a","#6a9a3a"]} />
-            <div style={{ height:14 }} />
+            <Toggle value={tab} onChange={setTab} opts={["rango","calc"]} labels={["Explorar","Por objetivo"]} />
+            <div style={{ height:16 }} />
 
             {tab === "rango" && (
-              <div style={{ background:"#131a0d", border:"1px solid #2a3a1a", borderRadius:12, padding:20 }}>
-                <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-                  color:"#7a8a6a", marginBottom:18, fontWeight:600 }}>Explorar combinaciones</div>
+              <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:16, padding:22 }}>
+                <div style={{ fontSize:13, color:"#6b7280", marginBottom:20, fontWeight:600 }}>Explorar combinaciones</div>
                 <RangeSlider pct1={pct1} onChange={setPct1} thc1={thc1} cbd1={cbd1} thc2={thc2} cbd2={cbd2} />
                 <ChemotypeButtons thc1={thc1} cbd1={cbd1} thc2={thc2} cbd2={cbd2} onSelect={setPct1} />
                 <VolumeResult pct1={pct1} thc1={thc1} cbd1={cbd1} thc2={thc2} cbd2={cbd2} />
                 <button onClick={() => setShowRangeReport(true)} style={{
-                  width:"100%", marginTop:14, padding:"13px 0",
-                  background:"linear-gradient(135deg,#2a4a10,#1a3a28)",
-                  border:"1px solid #4a7a20", borderRadius:10, color:"#a8c870",
-                  fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif",
-                  letterSpacing:"0.05em" }}>
+                  width:"100%", marginTop:16, padding:"16px 0",
+                  background:"#1f6b5c", border:"none", borderRadius:12, color:"#ffffff",
+                  fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
                   ↓ Generar informe PDF
                 </button>
                 {showRangeReport && (
@@ -2035,13 +2128,12 @@ export default function App() {
         {oilMode === 3 && (
           <div>
             {/* Triangle chart */}
-            <div style={{ background:"#131a0d", border:"1px solid #2a3a1a",
-              borderRadius:12, padding:16, marginBottom:14 }}>
-              <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-                color:"#7a8a6a", marginBottom:10, fontWeight:600 }}>Espacio alcanzable</div>
+            <div style={{ background:"#ffffff", border:"1px solid #e4e7e2",
+              borderRadius:16, padding:18, marginBottom:16 }}>
+              <div style={{ fontSize:13, color:"#6b7280", marginBottom:12, fontWeight:600 }}>Espacio alcanzable</div>
               <TriangleChart oils={oils3} result={result3}
                 onTouch={(thc, cbd) => { setTarget3THC(+thc.toFixed(1)); setTarget3CBD(+cbd.toFixed(1)); }} />
-              <div style={{ fontSize:11, color:"#3a5030", marginTop:6, textAlign:"center" }}>
+              <div style={{ fontSize:12, color:"#9aa094", marginTop:8, textAlign:"center" }}>
                 Tocá o arrastrá dentro del triángulo · o usá los campos abajo
               </div>
             </div>
@@ -2052,11 +2144,10 @@ export default function App() {
             }} />
 
             {/* Target inputs */}
-            <div style={{ background:"#131a0d", border:"1px solid #2a3a1a",
-              borderRadius:12, padding:16, marginBottom:14 }}>
-              <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-                color:"#7a8a6a", marginBottom:14, fontWeight:600 }}>Target exacto</div>
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+            <div style={{ background:"#ffffff", border:"1px solid #e4e7e2",
+              borderRadius:16, padding:18, marginBottom:16 }}>
+              <div style={{ fontSize:13, color:"#6b7280", marginBottom:16, fontWeight:600 }}>Target exacto</div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
                 <NumInput label="THC objetivo" value={target3THC} onChange={setTarget3THC} />
                 <NumInput label="CBD objetivo" value={target3CBD} onChange={setTarget3CBD} />
               </div>
@@ -2064,85 +2155,69 @@ export default function App() {
             </div>
 
             {/* Result */}
-            <div style={{ background:result3?.feasible?"#0e1a09":"#1a0e0e",
-              border:`1px solid ${result3?.feasible?"#4a7a20":"#7a2020"}`,
-              borderRadius:12, padding:20, position:"relative", overflow:"hidden" }}>
-              <div style={{ position:"absolute", top:0, left:0, right:0, height:3,
-                background:result3?.feasible
-                  ?"linear-gradient(90deg,#8fba3a,#3a9a7a,#e8a030)"
-                  :"linear-gradient(90deg,#c04040,#803030)" }} />
+            {result3?.feasible ? (
+              <div style={{ background:"linear-gradient(160deg, #1f6b5c, #17594c)", borderRadius:16, padding:22, color:"#fff" }}>
+                <div style={{ fontSize:13, letterSpacing:"0.06em", textTransform:"uppercase", color:"#a9d9cc", marginBottom:18, fontWeight:600 }}>Resultado</div>
 
-              {result3?.feasible ? (
-                <>
-                  <div style={{ fontSize:10, letterSpacing:"0.15em", textTransform:"uppercase",
-                    color:"#4a7a20", marginBottom:16, fontWeight:700 }}>Resultado</div>
-
-                  {/* Proportion bar */}
-                  <div style={{ marginBottom:16 }}>
-                    <div style={{ display:"flex", height:10, borderRadius:5, overflow:"hidden" }}>
-                      {[{p:result3.pct1,c:"#8fba3a"},{p:result3.pct2,c:"#3a9a7a"},{p:result3.pct3,c:"#e8a030"}].map(({p,c},i)=>(
-                        <div key={i} style={{ width:`${p}%`, background:c, minWidth:p>0?2:0 }} />
-                      ))}
-                    </div>
-                    <div style={{ display:"flex", justifyContent:"space-between", marginTop:5,
-                      fontSize:10, fontFamily:"'DM Mono',monospace" }}>
-                      <span style={{color:"#8fba3a"}}>A1 {result3.pct1}%</span>
-                      <span style={{color:"#3a9a7a"}}>A2 {result3.pct2}%</span>
-                      <span style={{color:"#e8a030"}}>A3 {result3.pct3}%</span>
-                    </div>
+                {/* Proportion bar */}
+                <div style={{ marginBottom:18 }}>
+                  <div style={{ display:"flex", height:10, borderRadius:5, overflow:"hidden" }}>
+                    {[{p:result3.pct1,c:"#8fba3a"},{p:result3.pct2,c:"#3a9a7a"},{p:result3.pct3,c:"#e8a030"}].map(({p,c},i)=>(
+                      <div key={i} style={{ width:`${p}%`, background:c, minWidth:p>0?2:0 }} />
+                    ))}
                   </div>
+                  <div style={{ display:"flex", justifyContent:"space-between", marginTop:6, fontSize:11 }}>
+                    <span style={{color:"#8fba3a"}}>A1 {result3.pct1}%</span>
+                    <span style={{color:"#3a9a7a"}}>A2 {result3.pct2}%</span>
+                    <span style={{color:"#e8a030"}}>A3 {result3.pct3}%</span>
+                  </div>
+                </div>
 
-                  {/* ml cards */}
-                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:14 }}>
-                    {[{l:"Aceite 1",v:result3.ml1,c:"#8fba3a"},{l:"Aceite 2",v:result3.ml2,c:"#3a9a7a"},{l:"Aceite 3",v:result3.ml3,c:"#e8a030"}].map(({l,v,c})=>(
-                      <div key={l} style={{ background:"#0a1206", borderRadius:8, padding:"10px 6px",
-                        textAlign:"center", border:`1px solid ${c}22` }}>
-                        <div style={{ fontSize:9, color:"#5a7040", textTransform:"uppercase",
-                          letterSpacing:"0.06em", marginBottom:4 }}>{l}</div>
-                        <div style={{ fontSize:22, fontWeight:700, color:c,
-                          fontFamily:"'DM Mono',monospace" }}>{v}</div>
-                        <div style={{ fontSize:11, color:"#4a6030" }}>ml</div>
+                {/* ml cards */}
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:16 }}>
+                  {[{l:"Aceite 1",v:result3.ml1,c:"#8fba3a"},{l:"Aceite 2",v:result3.ml2,c:"#3a9a7a"},{l:"Aceite 3",v:result3.ml3,c:"#e8a030"}].map(({l,v,c})=>(
+                    <div key={l} style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:"12px 6px", textAlign:"center" }}>
+                      <div style={{ fontSize:10, color:c, fontWeight:600, marginBottom:4 }}>{l}</div>
+                      <div style={{ fontSize:20, fontWeight:700 }}>{v}</div>
+                      <div style={{ fontSize:11, color:"#cdeae1" }}>ml</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Cannabinoids */}
+                <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:14 }}>
+                  <div style={{ fontSize:11, letterSpacing:"0.04em", color:"#a9d9cc", marginBottom:10, fontWeight:600 }}>Concentración resultante</div>
+                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
+                    {[{label:"THC",val:result3.resultTHC},{label:"CBD",val:result3.resultCBD}].map(({label,val})=>(
+                      <div key={label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                        <span style={{ fontSize:13, color:"#e1f5ee", fontWeight:600 }}>{label}</span>
+                        <span style={{ fontSize:19, fontWeight:700 }}>{val}%</span>
                       </div>
                     ))}
                   </div>
-
-                  {/* Cannabinoids */}
-                  <div style={{ background:"#0a1206", borderRadius:8, padding:12 }}>
-                    <div style={{ fontSize:9, letterSpacing:"0.1em", textTransform:"uppercase",
-                      color:"#4a6030", marginBottom:8 }}>Concentración resultante</div>
-                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                      {[{label:"THC",val:result3.resultTHC,color:"#a8c870"},{label:"CBD",val:result3.resultCBD,color:"#60b89a"}].map(({label,val,color})=>(
-                        <div key={label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                          <span style={{ fontSize:12, color:"#7a9a50", fontWeight:600 }}>{label}</span>
-                          <span style={{ fontFamily:"'DM Mono',monospace", fontSize:20, fontWeight:700, color }}>{val}%</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div style={{ textAlign:"center", padding:"12px 0" }}>
-                  <div style={{ fontSize:26, marginBottom:10 }}>⚠</div>
-                  <div style={{ color:"#c06060", fontSize:13, lineHeight:1.6 }}>{result3?.warning}</div>
                 </div>
-              )}
 
-              {/* PDF 3-oil */}
-              {result3?.feasible && (
+                {/* PDF 3-oil */}
                 <ThreeOilReportButton oils3={oils3} result3={result3} vol3={vol3}
                   target3THC={target3THC} target3CBD={target3CBD} />
-              )}
-            </div>
+              </div>
+            ) : (
+              <div style={{ background:"#fbecef", border:"1px solid #e3b8c1", borderRadius:16, padding:20, textAlign:"center" }}>
+                <div style={{ fontSize:26, marginBottom:10 }}>⚠</div>
+                <div style={{ color:"#8a2846", fontSize:13, lineHeight:1.6 }}>{result3?.warning}</div>
+              </div>
+            )}
           </div>
         )}
 
         </>}
 
-        <div style={{ textAlign:"center", marginTop:24, borderTop:"1px solid #1a2a10", paddingTop:16 }}>
-          <p style={{ fontSize:11, color:"#4a6030", lineHeight:1.6, margin:"0 0 10px 0", fontStyle:"italic" }}>
+        <div style={{ textAlign:"center", marginTop:24,
+          borderTop:"1px solid #e4e7e2", paddingTop:16 }}>
+          <p style={{ fontSize:11, color:"#9aa094", lineHeight:1.6, margin:"0 0 10px 0", fontStyle:"italic" }}>
             Calculadora orientativa. No constituye una prescripción médica ni una recomendación terapéutica. El uso de cannabis medicinal requiere supervisión profesional.
           </p>
-          <div style={{ fontSize:10, color:"#1a2a10", letterSpacing:"0.1em" }}>
+          <div style={{ fontSize:10, color:"#c4c9c0", letterSpacing:"0.1em" }}>
             Aceite de Cannabis Medicinal Blend
           </div>
         </div>
