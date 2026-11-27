@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 const DENSITY = 0.9;
 function pctToMgml(pct) { return +(pct * DENSITY * 10).toFixed(1); }
@@ -35,6 +35,27 @@ const MI_MAIL             = "cannapampa@gmail.com";
 // GOOGLE APPS SCRIPT — completar con tu Web App URL
 // ─────────────────────────────────────────────────────────────────────────────
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxND_KRuHNGwywz5AZYFHMNmqt9uMj2DCUHESxFUxbO9DycqkzZ487qTjFVbIm04xR0/exec"; // ej: "https://script.google.com/macros/s/.../exec"
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EMAIL EN LA PANTALLA DE BIENVENIDA
+// false = opcional (recomendado: no espanta a quien solo quiere calcular)
+// true  = obligatorio para usar la app
+// ─────────────────────────────────────────────────────────────────────────────
+const EMAIL_OBLIGATORIO = false;
+let EMAIL_USUARIO = ""; // se completa al aceptar el aviso (solo si la persona lo dejó y dio su consentimiento)
+
+function logIngreso(email) {
+  try {
+    const now = new Date();
+    fetch(APPS_SCRIPT_URL, {
+      method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fecha: now.toLocaleDateString("es-AR"), hora: now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),
+        email, modo: "Ingreso a la app (consintió guardar el email)",
+      }),
+    }).catch(() => {});
+  } catch (e) { /* sin conexión: no bloquea la app */ }
+}
 
 // ── Math ──────────────────────────────────────────────────────────────────────
 
@@ -530,149 +551,71 @@ function Toggle({ value, onChange, opts, labels }) {
 // ── Modal informe ─────────────────────────────────────────────────────────────
 
 const DISCLAIMER_TEXT = [
-  "Antes de generar el informe, tenga en cuenta que esta herramienta realiza únicamente cálculos teóricos de mezcla a partir de los datos ingresados por el usuario. Los resultados son orientativos y no constituyen una prescripción médica ni una recomendación terapéutica.",
+  "Antes de usar esta herramienta, tenga en cuenta que realiza únicamente cálculos teóricos de mezcla a partir de los datos ingresados por el usuario. Los resultados son orientativos y no constituyen una prescripción médica ni una recomendación terapéutica.",
   "La exactitud de los resultados depende de la información proporcionada por el usuario. La aplicación no verifica la composición, concentración ni calidad de los aceites utilizados.",
   "Esta herramienta está destinada exclusivamente a personas mayores de 18 años. La preparación y el uso de derivados de cannabis medicinal deben realizarse conforme a la normativa vigente y bajo supervisión profesional.",
   "Al continuar, usted declara ser mayor de 18 años y haber leído y comprendido este aviso."
 ];
 
-function ReportModal({ onClose, pdfDataArgs }) {
-  const [step, setStep] = useState("disclaimer"); // disclaimer | form
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | generating | sending | done | error
-  const [errMsg, setErrMsg] = useState("");
-
-  const isConfigured = EMAILJS_SERVICE_ID !== "TU_SERVICE_ID";
-
-  async function handleGenerate() {
-    if (!email.includes("@")) { setErrMsg("Ingresá un email válido."); return; }
-    setErrMsg("");
+// ── Modal de informe PDF (estilo claro, igual que el resto de la app) ─────────
+// Ya no pide email: si la persona lo dejó (opcional) en la pantalla de bienvenida, se usa ese.
+function ReportDialog({ onClose, onDownload }) {
+  const [status, setStatus] = useState("idle"); // idle | generating | done | error
+  async function go() {
     setStatus("generating");
-    try {
-      const pdfData = buildPDFData({ ...pdfDataArgs, userEmail: email });
-      const pdfDoc  = await generatePDF(pdfData);
-
-      // Siempre descargar localmente
-      const fechaFile = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}).replace(/\//g,"-"); pdfDoc.save(`blend-formulacion-${fechaFile}.pdf`);
-
-      // Log en Sheets (sin envío de mail)
-      await logToSheets(pdfData, email);
-      setStatus("done");
-    } catch (e) {
-      console.error(e);
-      setErrMsg("Error al generar. El PDF se descargó igual.");
-      setStatus("error");
-    }
+    try { await onDownload(); setStatus("done"); }
+    catch (e) { console.error(e); setStatus("error"); }
   }
-
-  const statusMsg = {
-    generating: "Generando PDF...",
-    sending:    "Registrando...",
-    done:       "✓ PDF descargado correctamente",
-    error:      errMsg || "Algo falló.",
-  };
-
+  const btn = (primary) => ({ padding:"12px 0", borderRadius:10, fontSize:14, fontWeight:700, cursor:"pointer",
+    fontFamily:"'Inter',sans-serif", border: primary ? "none" : "1px solid #e4e7e2",
+    background: primary ? "#1f6b5c" : "#ffffff", color: primary ? "#ffffff" : "#3f443a" });
   return (
-    <div style={{ position:"fixed", inset:0, background:"#000000cc", zIndex:1000,
-      display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}
+    <div role="dialog" aria-modal="true" style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.55)", zIndex:1000,
+      display:"flex", alignItems:"center", justifyContent:"center", padding:16, fontFamily:"'Inter',sans-serif" }}
       onClick={e => e.target===e.currentTarget && onClose()}>
-      <div style={{ background:"#131a0d", border:"1px solid #4a7a20", borderRadius:16,
-        padding:28, width:"100%", maxWidth:400, position:"relative" }}>
-
-        {/* Header */}
-        <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"16px 16px 0 0",
-          background:"linear-gradient(90deg,#8fba3a,#3a9a7a)" }} />
-        <button onClick={onClose} style={{ position:"absolute", top:12, right:14,
-          background:"none", border:"none", color:"#5a7040", fontSize:18, cursor:"pointer" }}>✕</button>
-
-        <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
-          color:"#5a8030", marginBottom:6 }}>Informe PDF</div>
-        <div style={{ fontSize:18, fontWeight:700, color:"#a8c870", marginBottom:20 }}>
-          {step === "disclaimer" ? "Aviso importante" : "Generar y enviar"}
-        </div>
-
-        {step === "disclaimer" ? (
+      <div style={{ background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:16, padding:"26px 22px",
+        width:"100%", maxWidth:420, maxHeight:"90vh", overflowY:"auto", position:"relative" }}>
+        <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"16px 16px 0 0", background:"#1f6b5c" }} />
+        <button onClick={onClose} aria-label="Cerrar" style={{ position:"absolute", top:10, right:12, background:"none",
+          border:"none", color:"#9aa094", fontSize:18, cursor:"pointer" }}>✕</button>
+        <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase", color:"#9aa094", marginBottom:6, fontWeight:600 }}>Informe PDF</div>
+        {status === "idle" || status === "error" ? (
           <>
-            <div style={{ marginBottom:20 }}>
-              {DISCLAIMER_TEXT.map((p, i) => (
-                <p key={i} style={{
-                  fontSize: i === DISCLAIMER_TEXT.length-1 ? 12 : 12,
-                  color: i === DISCLAIMER_TEXT.length-1 ? "#a8c870" : "#8aaa70",
-                  lineHeight: 1.65,
-                  marginBottom: i === DISCLAIMER_TEXT.length-1 ? 0 : 12,
-                  fontWeight: i === DISCLAIMER_TEXT.length-1 ? 600 : 400,
-                  fontStyle: i === DISCLAIMER_TEXT.length-1 ? "italic" : "normal",
-                  margin: `0 0 ${i === DISCLAIMER_TEXT.length-1 ? 0 : 12}px 0`,
-                }}>{p}</p>
-              ))}
-            </div>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-              <button onClick={onClose} style={{
-                padding:"12px 0", background:"transparent",
-                border:"1px solid #3a4a2a", borderRadius:8, color:"#5a7040",
-                fontSize:14, fontWeight:600, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                Cancelar
-              </button>
-              <button onClick={() => setStep("form")} style={{
-                padding:"12px 0", background:"linear-gradient(135deg,#4a7a1a,#2a6a3a)",
-                border:"none", borderRadius:8, color:"#f0f8e0",
-                fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                Entendido →
-              </button>
-            </div>
-          </>
-        ) : status === "idle" || status === "error" ? (
-          <>
-            <div style={{ marginBottom:14 }}>
-              <label style={{ fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase",
-                color:"#7a8a6a", fontWeight:600, display:"block", marginBottom:6 }}>
-                Email del destinatario
-              </label>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="nombre@mail.com"
-                style={{ width:"100%", background:"#1a2010", border:"1px solid #3a4a2a",
-                  borderRadius:6, padding:"10px 14px", color:"#d4e8b0", fontSize:15,
-                  fontFamily:"'DM Mono',monospace", outline:"none" }} />
-            </div>
-
-            {!isConfigured && (
-              <div style={{ background:"#1a2a0a", border:"1px solid #3a5010",
-                borderRadius:8, padding:"10px 14px", marginBottom:14, fontSize:12, color:"#8aaa50" }}>
-                ⚠ EmailJS no configurado aún. El PDF se descargará localmente.
-              </div>
+            <div style={{ fontSize:18, fontWeight:800, color:"#23261f", marginBottom:14 }}>Antes de descargar</div>
+            {DISCLAIMER_TEXT.slice(0, 3).map((p, i) => (
+              <p key={i} style={{ fontSize:13, color:"#6b7280", lineHeight:1.6, margin:"0 0 10px 0" }}>{p}</p>
+            ))}
+            {status === "error" && (
+              <div style={{ color:"#8a2846", fontSize:13, margin:"6px 0 10px" }}>No se pudo generar el PDF. Probá de nuevo.</div>
             )}
-
-            {errMsg && (
-              <div style={{ color:"#c06060", fontSize:12, marginBottom:10 }}>{errMsg}</div>
-            )}
-
-            <button onClick={handleGenerate} style={{
-              width:"100%", padding:"13px 0", background:"linear-gradient(135deg,#6a9a2a,#3a8a5a)",
-              border:"none", borderRadius:8, color:"#f0f8e0", fontSize:15, fontWeight:700,
-              cursor:"pointer", fontFamily:"'DM Sans',sans-serif", letterSpacing:"0.02em" }}>
-              "Descargar PDF"
-            </button>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginTop:14 }}>
+              <button onClick={onClose} style={btn(false)}>Cancelar</button>
+              <button onClick={go} style={btn(true)}>Descargar PDF</button>
+            </div>
           </>
         ) : (
-          <div style={{ textAlign:"center", padding:"24px 0" }}>
-            {status !== "done" && (
-              <div style={{ fontSize:28, marginBottom:12,
-                animation:"spin 1s linear infinite" }}>⟳</div>
-            )}
-            {status === "done" && <div style={{ fontSize:32, marginBottom:12 }}>✓</div>}
-            <div style={{ fontSize:14, color: status==="done" ? "#8fba3a" : "#a8c870",
-              lineHeight:1.6 }}>{statusMsg[status]}</div>
+          <div style={{ textAlign:"center", padding:"20px 0" }}>
+            <div style={{ fontSize:30, marginBottom:10, color:"#1f6b5c" }}>{status === "done" ? "✓" : "⟳"}</div>
+            <div style={{ fontSize:14, color:"#3f443a" }}>{status === "done" ? "PDF descargado" : "Generando PDF..."}</div>
             {status === "done" && (
-              <button onClick={onClose} style={{ marginTop:18, padding:"10px 28px",
-                background:"#2a3a1a", border:"1px solid #4a6a20", borderRadius:8,
-                color:"#a8c870", cursor:"pointer", fontSize:14 }}>Cerrar</button>
+              <button onClick={onClose} style={{ ...btn(false), marginTop:16, padding:"10px 28px" }}>Cerrar</button>
             )}
           </div>
         )}
       </div>
-      <style>{`@keyframes spin { to { transform:rotate(360deg); } }`}</style>
     </div>
   );
+}
+
+function ReportModal({ onClose, pdfDataArgs }) {
+  async function onDownload() {
+    const pdfData = buildPDFData({ ...pdfDataArgs, userEmail: EMAIL_USUARIO });
+    const pdfDoc = await generatePDF(pdfData);
+    const fechaFile = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}).replace(/\//g,"-");
+    pdfDoc.save(`blend-formulacion-${fechaFile}.pdf`);
+    logToSheets(pdfData, EMAIL_USUARIO);
+  }
+  return <ReportDialog onClose={onClose} onDownload={onDownload} />;
 }
 
 // ── Quimiotipo helpers ────────────────────────────────────────────────────────
@@ -1362,105 +1305,28 @@ async function generatePDFFlor(data) {
 
 function FlorReportButton({ florData }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState("disclaimer");
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle");
-  const [errMsg, setErrMsg] = useState("");
 
-  async function handleGenerate() {
-    if (!email.includes("@")) { setErrMsg("Ingresá un email válido."); return; }
-    setErrMsg(""); setStatus("generating");
-    try {
-      const now = new Date();
-      const fecha = now.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"});
-      const data = { ...florData, fecha, userEmail: email };
-      const doc = await generatePDFFlor(data);
-      const fechaFile = fecha.replace(/\//g,"-");
-      doc.save(`blend-flor-${fechaFile}.pdf`);
-      await logToSheets({ fecha, hora: now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),
-        mezcla:{ modo:"Desde flor", volumen: florData.volumen, thcFinal:"-", cbdFinal:"-",
-          ml1:florData.florG, ml2:"-", proporcion1:"-", proporcion2:"-" },
-        thc1:"-", cbd1:"-", thc2:"-", cbd2:"-" }, email);
-      setStatus("done");
-    } catch(e) { console.error(e); setErrMsg("Error al generar. Probá de nuevo."); setStatus("error"); }
+  async function onDownload() {
+    const now = new Date();
+    const fecha = now.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"});
+    const data = { ...florData, fecha, userEmail: EMAIL_USUARIO };
+    const doc = await generatePDFFlor(data);
+    doc.save(`blend-flor-${fecha.replace(/\//g,"-")}.pdf`);
+    logToSheets({ fecha, hora: now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),
+      mezcla:{ modo:"Desde flor", volumen: florData.volumen, thcFinal:"-", cbdFinal:"-",
+        ml1:florData.florG, ml2:"-", proporcion1:"-", proporcion2:"-" },
+      thc1:"-", cbd1:"-", thc2:"-", cbd2:"-" }, EMAIL_USUARIO);
   }
-
-  const statusMsg = { generating:"Generando PDF...", done:"✓ PDF descargado correctamente", error: errMsg||"Algo falló." };
 
   return (
     <>
-      <button onClick={() => { setOpen(true); setStep("disclaimer"); setStatus("idle"); }} style={{
+      <button onClick={() => setOpen(true)} style={{
         width:"100%", marginTop:16, padding:"16px 0",
         background:"#1f6b5c", border:"none", borderRadius:12, color:"#ffffff",
         fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
         ↓ Generar informe PDF
       </button>
-      {open && (
-        <div style={{ position:"fixed", inset:0, background:"#000000cc", zIndex:1000,
-          display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}
-          onClick={e => e.target===e.currentTarget && setOpen(false)}>
-          <div style={{ background:"#131a0d", border:"1px solid #4a7a20", borderRadius:16,
-            padding:28, width:"100%", maxWidth:400, position:"relative" }}>
-            <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"16px 16px 0 0",
-              background:"linear-gradient(90deg,#8fba3a,#3a9a7a)" }} />
-            <button onClick={() => setOpen(false)} style={{ position:"absolute", top:12, right:14,
-              background:"none", border:"none", color:"#5a7040", fontSize:18, cursor:"pointer" }}>✕</button>
-            <div style={{ fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
-              color:"#5a8030", marginBottom:6 }}>Informe PDF</div>
-            <div style={{ fontSize:18, fontWeight:700, color:"#a8c870", marginBottom:20 }}>
-              {step === "disclaimer" ? "Aviso importante" : "Generar informe"}
-            </div>
-
-            {step === "disclaimer" ? (
-              <>
-                <div style={{ marginBottom:20 }}>
-                  {DISCLAIMER_TEXT.map((p,i) => (
-                    <p key={i} style={{
-                      fontSize:12, color: i===DISCLAIMER_TEXT.length-1?"#a8c870":"#8aaa70",
-                      lineHeight:1.65, fontWeight: i===DISCLAIMER_TEXT.length-1?600:400,
-                      fontStyle: i===DISCLAIMER_TEXT.length-1?"italic":"normal",
-                      margin:`0 0 ${i===DISCLAIMER_TEXT.length-1?0:12}px 0` }}>{p}</p>
-                  ))}
-                </div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <button onClick={() => setOpen(false)} style={{ padding:"12px 0", background:"transparent",
-                    border:"1px solid #3a4a2a", borderRadius:8, color:"#5a7040", fontSize:14, fontWeight:600,
-                    cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>Cancelar</button>
-                  <button onClick={() => setStep("form")} style={{ padding:"12px 0",
-                    background:"linear-gradient(135deg,#4a7a1a,#2a6a3a)", border:"none", borderRadius:8,
-                    color:"#f0f8e0", fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>Entendido →</button>
-                </div>
-              </>
-            ) : status === "idle" || status === "error" ? (
-              <>
-                <div style={{ marginBottom:14 }}>
-                  <label style={{ fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase",
-                    color:"#7a8a6a", fontWeight:600, display:"block", marginBottom:6 }}>Email del destinatario</label>
-                  <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                    placeholder="nombre@mail.com"
-                    style={{ width:"100%", background:"#1a2010", border:"1px solid #3a4a2a", borderRadius:6,
-                      padding:"10px 14px", color:"#d4e8b0", fontSize:15, fontFamily:"'DM Mono',monospace", outline:"none" }} />
-                </div>
-                {errMsg && <div style={{ color:"#c06060", fontSize:12, marginBottom:10 }}>{errMsg}</div>}
-                <button onClick={handleGenerate} style={{ width:"100%", padding:"13px 0",
-                  background:"linear-gradient(135deg,#6a9a2a,#3a8a5a)", border:"none", borderRadius:8,
-                  color:"#f0f8e0", fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                  Descargar PDF
-                </button>
-              </>
-            ) : (
-              <div style={{ textAlign:"center", padding:"24px 0" }}>
-                {status !== "done" && <div style={{ fontSize:28, marginBottom:12 }}>⟳</div>}
-                {status === "done" && <div style={{ fontSize:32, marginBottom:12 }}>✓</div>}
-                <div style={{ fontSize:14, color: status==="done"?"#8fba3a":"#a8c870", lineHeight:1.6 }}>{statusMsg[status]}</div>
-                {status === "done" && <button onClick={() => setOpen(false)} style={{ marginTop:18,
-                  padding:"10px 28px", background:"#2a3a1a", border:"1px solid #4a6a20", borderRadius:8,
-                  color:"#a8c870", cursor:"pointer", fontSize:14 }}>Cerrar</button>}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {open && <ReportDialog onClose={() => setOpen(false)} onDownload={onDownload} />}
     </>
   );
 }
@@ -1494,11 +1360,13 @@ function LightField({ label, hint, children }) {
   );
 }
 
-function LightInput({ value, onChange, unit, max=999999, step="0.1" }) {
-  const [display, setDisplay] = useState(String(value));
-  useEffect(() => { setDisplay(String(value)); }, [value]);
+// emptyIfZero: el campo arranca vacío (con el ejemplo en gris) en lugar de mostrar 0
+function LightInput({ value, onChange, unit, max=999999, step="0.1", placeholder, emptyIfZero=false }) {
+  const show = v => (emptyIfZero && v === 0 ? "" : String(v));
+  const [display, setDisplay] = useState(show(value));
+  useEffect(() => { if (parseFloat(display) !== value) setDisplay(show(value)); }, [value]);
   function handleFocus(e) { if (parseFloat(display)===0) { setDisplay(""); } e.target.select(); }
-  function handleBlur() { if (display==="" || isNaN(parseFloat(display))) { setDisplay("0"); onChange(0); } }
+  function handleBlur() { if (display==="" || isNaN(parseFloat(display))) { setDisplay(emptyIfZero ? "" : "0"); onChange(0); } }
   function handleChange(e) {
     const v = e.target.value;
     setDisplay(v);
@@ -1508,7 +1376,7 @@ function LightInput({ value, onChange, unit, max=999999, step="0.1" }) {
   return (
     <div style={{ display:"flex", alignItems:"center", background:"#ffffff",
       border:"1px solid #e4e7e2", borderRadius:10 }}>
-      <input type="number" step={step} value={display}
+      <input type="number" step={step} value={display} placeholder={placeholder} inputMode="decimal"
         onChange={handleChange} onFocus={handleFocus} onBlur={handleBlur}
         style={{ flex:1, minWidth:0, width:0, background:"transparent", border:"none", outline:"none",
           color:"#23261f", fontSize:16, fontWeight:500, padding:"13px 6px 13px 14px",
@@ -1578,11 +1446,18 @@ function LightCard({ eyebrow, num, title, children }) {
   );
 }
 
-function FlorTab() {
-  // perfil de la flor: mg/g de cada cannabinoide
-  const [perfil, setPerfil] = useState({ THC: 19, CBD: 0, CBG: 0, CBN: 0 });
+function FlorTab({ prefill = {} }) {
+  // perfil de la flor: mg/g de cada cannabinoide (arranca vacío; si viene de la calculadora de cultivo, se precarga)
+  const [perfil, setPerfil] = useState(() => {
+    const p = { THC: 0, CBD: 0, CBG: 0, CBN: 0 };
+    if (prefill.cannabinoide && prefill.potenciaMgG > 0) p[prefill.cannabinoide] = prefill.potenciaMgG;
+    return p;
+  });
   const [activos, setActivos] = useState({ THC: true, CBD: true, CBG: false, CBN: false });
-  const [objetivo, setObjetivo] = useState("THC");      // cannabinoide objetivo C*
+  const [objetivo, setObjetivo] = useState(prefill.cannabinoide || "THC");      // cannabinoide objetivo C*
+  const [unidadPot, setUnidadPot] = useState("mgg"); // "mgg" (cromatografía) | "pct" (% aproximado)
+  const aPantalla = mgg => (unidadPot === "pct" ? Math.round(mgg / 10 * 1000) / 1000 : mgg);
+  const desdePantalla = v => (unidadPot === "pct" ? Math.round(v * 10 * 1000) / 1000 : v);
   const [targetMgml, setTargetMgml] = useState(20);      // concentración objetivo mg/ml
   const [volumen, setVolumen] = useState(30);            // ml de aceite final
   const [eficienciaPct, setEficienciaPct] = useState(70); // % editable
@@ -1633,7 +1508,22 @@ function FlorTab() {
       {/* ══ CARD 1 — ¿QUÉ FLOR TENÉS? ══ */}
       <LightCard eyebrow="Esto define la materia prima que vas a usar" num="1" title="¿Qué flor tenés?">
 
-        <LightField label="Potencia de la flor (mg/g)" hint="Ingresá el dato de cromatografía de tu flor.">
+        {(prefill.florDisponibleG > 0 || prefill.potenciaMgG > 0) && (
+          <div style={{ background:"#e1f5ee", border:"1px solid #a9d9cc", borderRadius:10, padding:"12px 14px",
+            marginBottom:18, fontSize:13, color:"#1f4f45", lineHeight:1.55 }}>
+            Datos traídos de la <b>calculadora de cultivo</b>
+            {prefill.cannabinoide && prefill.potenciaMgG > 0 ? <>: flor con <b>{prefill.potenciaMgG} mg/g de {prefill.cannabinoide}</b></> : null}
+            {prefill.florDisponibleG > 0 ? <> y unos <b>{prefill.florDisponibleG} g de flor por año</b></> : null}. Podés cambiarlos.
+          </div>
+        )}
+
+        <LightField label="Potencia de la flor" hint={unidadPot === "pct"
+          ? "Porcentaje aproximado de cada cannabinoide en la flor seca (10% = 100 mg/g)."
+          : "Dato del análisis (cromatografía) de tu flor, en mg por gramo (100 mg/g = 10%)."}>
+          <div style={{ marginBottom:10 }}>
+            <LightToggleGroup columns={2} value={unidadPot} onChange={setUnidadPot}
+              options={[{ id:"mgg", label:"mg/g", sub:"cromatografía" }, { id:"pct", label:"%", sub:"aproximado" }]} />
+          </div>
           <div style={{ display:"grid", gap:8 }}>
             {CANNABINOIDES.filter(c => activos[c.id]).map(c => (
               <div key={c.id} style={{ display:"flex", alignItems:"center", gap:10 }}>
@@ -1642,7 +1532,10 @@ function FlorTab() {
                   {c.id}
                 </div>
                 <div style={{ flex:1 }}>
-                  <LightInput value={perfil[c.id]} onChange={v => setPerfilVal(c.id, v)} unit="mg/g" max={400} step="1" />
+                  <LightInput value={aPantalla(perfil[c.id])} onChange={v => setPerfilVal(c.id, desdePantalla(v))}
+                    unit={unidadPot === "pct" ? "%" : "mg/g"} max={unidadPot === "pct" ? 40 : 400}
+                    step={unidadPot === "pct" ? "0.1" : "1"} emptyIfZero
+                    placeholder={unidadPot === "pct" ? "ej. 15" : "ej. 150"} />
                 </div>
                 {(c.id==="CBG" || c.id==="CBN") && (
                   <button onClick={() => toggleActivo(c.id)} style={{ background:"none", border:"none",
@@ -1795,6 +1688,15 @@ function FlorTab() {
               aproximadamente <b>{florG.toFixed(1)} g</b> de esta flor, considerando una eficiencia de extracción del <b>{eficienciaPct}%</b>.
             </div>
 
+            {prefill.florDisponibleG > 0 && florG > 0 && (
+              <div style={{ background:"#ffffff", border:"1px solid #a9d9cc", borderRadius:10,
+                padding:"14px 16px", marginBottom:16, fontSize:13, color:"#3f443a", lineHeight:1.6 }}>
+                Con los <b>{prefill.florDisponibleG} g de flor por año</b> que estimó la calculadora de cultivo, te alcanza para
+                preparar esta receta <b>{Math.floor(prefill.florDisponibleG / florG)} {Math.floor(prefill.florDisponibleG / florG) === 1 ? "vez" : "veces"}</b>
+                {" "}(unos <b>{Math.floor(prefill.florDisponibleG / florG) * volumen} ml</b> de aceite a {targetMgml} mg/ml).
+              </div>
+            )}
+
             {/* Perfil final */}
             <div style={{ fontSize:13, fontWeight:700, color:"#6b7280", textTransform:"uppercase",
               letterSpacing:"0.04em", marginBottom:12 }}>Perfil final del aceite ({volumen} ml)</div>
@@ -1853,6 +1755,20 @@ function FlorTab() {
 // ── Modal de bienvenida / aceptación ──────────────────────────────────────────
 
 function WelcomeGate({ onAccept }) {
+  const [email, setEmail] = useState("");
+  const [consiente, setConsiente] = useState(false);
+  const [err, setErr] = useState("");
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+
+  function aceptar() {
+    const e = email.trim();
+    if (EMAIL_OBLIGATORIO && !emailOk) { setErr("Ingresá un email válido para continuar."); return; }
+    if (e && !emailOk) { setErr("El email no parece válido. Corregilo o dejá el campo vacío."); return; }
+    if (e && !consiente) { setErr("Para guardar tu email marcá la casilla de consentimiento, o dejá el campo vacío."); return; }
+    setErr("");
+    onAccept(e && consiente ? e : "");
+  }
+
   return (
     <div style={{ position:"fixed", inset:0, background:"#f7f8f6", zIndex:2000,
       display:"flex", alignItems:"center", justifyContent:"center", padding:16,
@@ -1875,7 +1791,7 @@ function WelcomeGate({ onAccept }) {
           <div style={{ fontSize:13, color:"#1f6b5c", marginTop:4, fontWeight:700 }}>Blend</div>
         </div>
 
-        <div style={{ borderTop:"1px solid #e4e7e2", paddingTop:18, marginBottom:22 }}>
+        <div style={{ borderTop:"1px solid #e4e7e2", paddingTop:18, marginBottom:18 }}>
           <div style={{ fontSize:12, letterSpacing:"0.1em", textTransform:"uppercase",
             color:"#8a2846", marginBottom:12, fontWeight:700, textAlign:"center" }}>
             Aviso importante
@@ -1892,7 +1808,33 @@ function WelcomeGate({ onAccept }) {
           ))}
         </div>
 
-        <button onClick={onAccept} style={{
+        {/* Email (opcional salvo que EMAIL_OBLIGATORIO = true) */}
+        <div style={{ background:"#f7f8f6", border:"1px solid #e4e7e2", borderRadius:12, padding:14, marginBottom:16 }}>
+          <label htmlFor="gate-email" style={{ display:"block", fontSize:13, fontWeight:700, color:"#3f443a", marginBottom:6 }}>
+            Tu email {EMAIL_OBLIGATORIO ? "" : <span style={{ fontWeight:500, color:"#9aa094" }}>(opcional)</span>}
+          </label>
+          <input id="gate-email" type="email" autoComplete="email" value={email}
+            onChange={e => { setEmail(e.target.value); setErr(""); }}
+            placeholder="nombre@mail.com"
+            style={{ width:"100%", background:"#ffffff", border:"1px solid #e4e7e2", borderRadius:8,
+              padding:"11px 12px", fontSize:15, color:"#23261f", fontFamily:"'Inter',sans-serif", outline:"none" }} />
+          <label style={{ display:"flex", gap:8, alignItems:"flex-start", marginTop:10, fontSize:12, color:"#3f443a", lineHeight:1.5, cursor:"pointer" }}>
+            <input type="checkbox" checked={consiente} onChange={e => { setConsiente(e.target.checked); setErr(""); }}
+              style={{ marginTop:2, accentColor:"#1f6b5c", flexShrink:0 }} />
+            <span>Acepto que se guarde mi email para recibir novedades de estas herramientas.</span>
+          </label>
+          <p style={{ fontSize:11, color:"#6b7280", lineHeight:1.55, margin:"10px 0 0 0" }}>
+            Tu email se guarda en una planilla privada de Ing. Agr. Matías Bucat, solo para avisarte novedades de las
+            herramientas. No se comparte ni se vende. Si generás un informe PDF, también se registran los valores de ese
+            cálculo, para mejorar la herramienta. Podés pedir que se borren tus datos en cualquier momento desde{" "}
+            <a href="https://matiasbucat.com.ar/contacto.html" target="_blank" rel="noopener" style={{ color:"#1f6b5c", fontWeight:600 }}>matiasbucat.com.ar/contacto</a>{" "}
+            (Ley 25.326 de Protección de Datos Personales).
+          </p>
+        </div>
+
+        {err && <div role="alert" style={{ color:"#8a2846", fontSize:13, marginBottom:12, lineHeight:1.5 }}>{err}</div>}
+
+        <button onClick={aceptar} style={{
           width:"100%", padding:"15px 0",
           background:"#1f6b5c", border:"none", borderRadius:10, color:"#fff",
           fontSize:15, fontWeight:700, cursor:"pointer", fontFamily:"'Inter',sans-serif" }}>
@@ -1957,14 +1899,36 @@ export default function App() {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("blend_accepted") === "1") setAccepted(true);
+      if (sessionStorage.getItem("blend_accepted") === "1") {
+        EMAIL_USUARIO = sessionStorage.getItem("blend_email") || "";
+        setAccepted(true);
+      }
     } catch(e) { /* sessionStorage no disponible */ }
   }, []);
 
-  function handleAccept() {
-    try { sessionStorage.setItem("blend_accepted", "1"); } catch(e) {}
+  function handleAccept(email) {
+    EMAIL_USUARIO = email || "";
+    try { sessionStorage.setItem("blend_accepted", "1"); sessionStorage.setItem("blend_email", EMAIL_USUARIO); } catch(e) {}
+    if (EMAIL_USUARIO) logIngreso(EMAIL_USUARIO);
+    try { window.gtag && window.gtag("event", "ingreso_formulador", { dejo_email: EMAIL_USUARIO ? "si" : "no", desde_cultivo: vieneDeCultivo ? "si" : "no" }); } catch(e) {}
     setAccepted(true);
   }
+
+  // Datos que manda la calculadora de cultivo (cultivo.matiasbucat.com.ar) por la URL
+  const prefill = useMemo(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const g = parseFloat(q.get("florDisponibleG"));
+      const c = q.get("cannabinoide");
+      const p = parseFloat(q.get("potenciaMgG"));
+      return {
+        florDisponibleG: g > 0 && g < 100000 ? Math.round(g) : 0,
+        cannabinoide: c === "THC" || c === "CBD" ? c : null,
+        potenciaMgG: p > 0 && p <= 400 ? Math.round(p * 10) / 10 : 0,
+      };
+    } catch (e) { return { florDisponibleG: 0, cannabinoide: null, potenciaMgG: 0 }; }
+  }, []);
+  const vieneDeCultivo = prefill.florDisponibleG > 0 || prefill.potenciaMgG > 0;
 
   // shared oil state
   const [thc1, setThc1] = useState(0);
@@ -1978,7 +1942,7 @@ export default function App() {
   const [name3, setName3] = useState("Aceite 3");
 
   const [mainMode, setMainMode] = useState("flor"); // "flor" | "mezcla"
-  const [entered, setEntered] = useState(false); // pantalla "¿Qué querés hacer?"
+  const [entered, setEntered] = useState(vieneDeCultivo); // pantalla "¿Qué querés hacer?" (se saltea si viene de la calculadora de cultivo)
   const [oilMode, setOilMode] = useState(2);   // 2 or 3
   const [inputUnit, setInputUnit] = useState("mgml");
   const [tab, setTab]         = useState("rango");
@@ -2051,7 +2015,7 @@ export default function App() {
         </div>
 
         {/* ═══ MODO FLOR ═══ */}
-        {mainMode === "flor" && <FlorTab />}
+        {mainMode === "flor" && <FlorTab prefill={prefill} />}
 
         {/* ═══ MODO MEZCLA ═══ */}
         {mainMode === "mezcla" && <>
@@ -2217,9 +2181,16 @@ export default function App() {
           <p style={{ fontSize:11, color:"#9aa094", lineHeight:1.6, margin:"0 0 10px 0", fontStyle:"italic" }}>
             Calculadora orientativa. No constituye una prescripción médica ni una recomendación terapéutica. El uso de cannabis medicinal requiere supervisión profesional.
           </p>
-          <div style={{ fontSize:10, color:"#c4c9c0", letterSpacing:"0.1em" }}>
-            Aceite de Cannabis Medicinal Blend
+          <div style={{ fontSize:12, color:"#6b7280", lineHeight:1.8 }}>
+            Herramienta gratuita desarrollada por{" "}
+            <a href="https://matiasbucat.com.ar/" target="_blank" rel="noopener" style={{ color:"#1f6b5c", fontWeight:600, textDecoration:"none" }}>Ing. Agr. Matías Bucat</a>
+            {" · "}
+            <a href="https://matiasbucat.com.ar/herramientas.html" target="_blank" rel="noopener" style={{ color:"#1f6b5c", fontWeight:600, textDecoration:"none" }}>Más herramientas</a>
           </div>
+          <a href="https://matiasbucat.com.ar/clubes.html" target="_blank" rel="noopener" style={{ display:"inline-block", marginTop:8,
+            padding:"8px 14px", border:"1px solid #1f6b5c", borderRadius:8, color:"#1f6b5c", fontSize:12, fontWeight:600, textDecoration:"none" }}>
+            ¿Tenés un club de cultivo o una asociación civil? Responsable Técnico REPROCANN →
+          </a>
         </div>
       </div>
     </div>
